@@ -1,4 +1,4 @@
-import {rect,poly,oval,star} from './art.js?v=8';
+import {rect,poly,oval,star} from './art.js?v=9';
 export function house(c,h){
  const {x,y,w,h:height,kind}=h,roof=y-height;
  const roofColor=kind==='bogaz'||kind==='oldYali'?'#5e726b':kind==='galata'?'#7e5342':'#945b43';

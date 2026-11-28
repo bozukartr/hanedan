@@ -14,7 +14,8 @@ export function movementStick(pad){
   const x=e.clientX-box.left-radius,y=e.clientY-box.top-radius,length=Math.hypot(x,y);
   const scale=Math.min(1,(radius-knob.offsetWidth/2)/Math.max(1,length));
   knob.style.transform='translate('+x*scale+'px,'+y*scale+'px)';
-  axis.x=length>7?x/length:0;axis.y=length>7?y/length:0;axis.run=length>radius*.86;
+  const power=Math.max(0,Math.min(1,(length-7)/(radius*.8-7)));
+  axis.x=length?power*x/length:0;axis.y=length?power*y/length:0;axis.run=length>radius*.86;
  }
  pad.addEventListener('pointerdown',e=>{
   if(pointer!==null||e.button!==0)return;

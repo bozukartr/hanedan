@@ -1,10 +1,13 @@
-import {kitchens,councilHall,gateWing,standard,bakehouseSmoke,innerGate} from './palace-art.js?v=8';
-import {gesture} from './gestures.js?v=8';
-import {seed,rect,poly,oval,star,arch,stone,building,bed,tree,fountain,person} from './art.js?v=8';
-import {house,stand,horse,carriedSack} from './istanbul-art.js?v=8';
-import {bounds,buildings,gardens,cottages,gardenPool,pool,gates,walls,water,shores,isOpen,cityStalls,monuments,groves,locationAt} from './geography.js?v=8';
-import {tileSize,terrainTile} from './terrain.js?v=8';
-import {parcels} from './city.js?v=8';
+import {figure,groveTree as tree,poolArt as fountain} from './illustration.js?v=9';
+import {pavilion,flowerGarden as bed,carpet,boatShed} from './painted-court.js?v=9';
+import {FollowCamera} from './motion.js?v=9';
+import {gateWing,standard,bakehouseSmoke,innerGate} from './palace-art.js?v=9';
+import {gesture} from './gestures.js?v=9';
+import {seed,rect,poly,oval,star,arch,stone,building} from './art.js?v=9';
+import {house,stand,horse,carriedSack} from './istanbul-art.js?v=9';
+import {bounds,buildings,gardens,cottages,gardenPool,pool,gates,walls,water,shores,isOpen,cityStalls,monuments,groves,locationAt,worldPoint} from './geography.js?v=9';
+import {tileSize,terrainTile} from './terrain.js?v=9';
+import {parcels} from './city.js?v=9';
 function boat(c,x,y,tint){
  poly(c,[[x-28,y],[x-19,y+8],[x+16,y+8],[x+32,y-2],[x+8,y+2]],'#604b33');rect(c,x,y-29,2,32,'#6d573b');
  poly(c,[[x-1,y-29],[x-2,y-2],[x-20,y-5]],tint);
@@ -15,7 +18,7 @@ function drawResident(ctx,n,game,t){
  const working=plan&&n.duty==='routine'&&n.work.period==='work'&&!n.moving&&n.work.leg==='bench'&&n.work.progress>0;
  const pose=['ocak','kapi'].includes(d.unit)?'guard':['bostan','bahce'].includes(d.unit)?'gardener':['imaret','helva','firin'].includes(d.unit)?'cook':n.id;
  const action=gesture(n,d,game.s);
- person(ctx,n.x,n.y,d.color,n.face,n.moving,phase,pose,action,Math.cos(n.heading??Math.PI)>.65);
+ figure(ctx,n.x,n.y,n.face,n.moving,phase,pose,action,n.heading,d.character);
  if(action)return;
  const mandate=game.s.office.jobs.some(j=>(j.executor??j.officer)===n.id&&j.type==='provision'&&j.phase!=='pickup');
  if(mandate){carriedSack(ctx,n.x-6*n.face,n.y-13);return}
@@ -31,9 +34,9 @@ function drawResident(ctx,n,game,t){
  }else{rect(ctx,x,y-1,7*f,2,'#d8b88e');rect(ctx,x+6*f,y-4,2,5,'#75674a')}
 }
 function sprite(x,y,w,h,paint,depth=y+h){
- const canvas=document.createElement('canvas');canvas.width=Math.ceil(w);canvas.height=Math.ceil(h);
- const c=canvas.getContext('2d');c.translate(-x,-y);paint(c);
- return {x,y,w,h,depth,draw:ctx=>ctx.drawImage(canvas,x,y)};
+ const canvas=document.createElement('canvas');const density=1.5;canvas.width=Math.ceil(w*density);canvas.height=Math.ceil(h*density);
+ const c=canvas.getContext('2d');c.scale(canvas.width/w,canvas.height/h);c.translate(-x,-y);paint(c);
+ return {x,y,w,h,depth,draw:ctx=>ctx.drawImage(canvas,x,y,w,h)};
 }
 function buildingSprite(b,inside=false){
  const {x,y,w,h,cx,front}=b;
@@ -49,9 +52,9 @@ function buildingSprite(b,inside=false){
    else for(const a of [x+12,x+w-35]){rect(c,a,y+14,23,9,'#775d40');for(let i=0;i<3;i++)oval(c,a+4+i*7,y+14,3,2,b.id==='kitchen'?'#aa7846':'#c6ae7d')}
    for(const a of [x,x+w-4])rect(c,a,y,4,h,'#9c9475');
    rect(c,x,front-3,w/2-18,3,'#b8a580');rect(c,cx+18,front-3,w/2-18,3,'#b8a580');
-  }else if(b.id==='kitchen')kitchens(c,b,r);
-  else if(b.id==='council')councilHall(c,b,r);
-  else if(['arz','has','icHazine','mosqueLand'].includes(b.id)){
+   }else if(['council','kitchen','arz','eyupImaret','has','icHazine'].includes(b.id))pavilion(c,b);
+  else if(b.id==='kalafat'||b.id==='kayikhane')boatShed(c,b);
+  else if(b.id==='mosqueLand'){
    stone(c,x,y,w,h,r);building(c,x,front-60,w,Math.max(3,Math.floor(w/31)),b.id==='kitchen'?4:b.id==='council'?3:2,r);
    if(b.id==='mosqueLand'){
     const tx=x+13;stone(c,tx,y-32,16,39,r);rect(c,tx-2,y-32,20,4,'#99896a');
@@ -83,6 +86,7 @@ function scenery(){
  }
  for(const [x,y,w] of [[290,165,60],[451,165,59],[302,460,52],[448,460,52]])result.push(sprite(x-9,y-42,w+18,47,c=>gateWing(c,x,y,w,y===165),y));
  result.push(sprite(338,106,135,72,c=>innerGate(c,401,165),166));
+ result.push(sprite(381,169,40,32,c=>carpet(c,382,169,38,32),168));
  const trees=Array.from({length:8},(_,i)=>sprite(0,0,70,90,c=>tree(c,35,80,41+i*4,i%3?'plane':'cypress',730+i)));
  for(const [x,y,i] of groves){const treeSprite=trees[i];result.push({x:x-35,y:y-80,w:70,h:90,depth:y,draw(c){c.save();c.translate(x-35,y-80);treeSprite.draw(c);c.restore()}})}
  for(const m of monuments){
@@ -112,21 +116,28 @@ function lot(c,b,job){
 }
 export class Renderer{
  constructor(canvas){
-  this.c=canvas.getContext('2d');this.camX=this.camY=0;this.tiles=new Map();this.scenery=scenery();
+  this.camera=new FollowCamera();this.c=canvas.getContext('2d');this.camX=this.camY=0;this.tiles=new Map();this.scenery=scenery();
   this.facades=new Map(buildings.map(b=>[b.id,[buildingSprite(b),buildingSprite(b,true)]]));
  }
  project(clientX,clientY){
   const canvas=this.c.canvas,box=canvas.getBoundingClientRect();
-  return [this.camX+(clientX-box.left)*canvas.width/box.width,this.camY+(clientY-box.top)*canvas.height/box.height];
+  return [this.camX+(clientX-box.left)*this.viewWidth/box.width,this.camY+(clientY-box.top)*this.viewHeight/box.height];
  }
- render(game,t){
-  const s=game.s,p=s.player,c=this.c,canvas=c.canvas,ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight);
-  const vw=Math.max(1,Math.min(810,Math.round((ratio<.85?555:465)*ratio))),vh=Math.max(1,Math.round(vw/ratio));
-  if(canvas.width!==vw||canvas.height!==vh){canvas.width=vw;canvas.height=vh;c.imageSmoothingEnabled=false}
-  this.camX=Math.round(Math.max(bounds[0],Math.min(bounds[2]-vw,p.x-vw/2)));
-  this.camY=Math.round(Math.max(bounds[1],Math.min(bounds[3]-vh,p.y-vh*.57)));
+ render(game,t,dt,blend=1,previous){
+  const s=game.s,c=this.c,canvas=c.canvas,ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  function position(actor,index){
+   if(!previous||blend>=1)return actor;
+   const x=previous[index],y=previous[index+1];
+   return {...actor,x:x+(actor.x-x)*blend,y:y+(actor.y-y)*blend};
+  }
+  const p=position(s.player,0);
+  const vw=Math.max(1,Math.min(880,(ratio<.85?536:450)*ratio)),vh=vw/ratio;
+  this.viewWidth=vw;this.viewHeight=vh;
+  const density=Math.min(2,devicePixelRatio*canvas.clientWidth/vw),cw=Math.max(1,Math.round(vw*density)),ch=Math.max(1,Math.round(vh*density));
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+  this.camera.update(p,vw,vh,bounds,dt);this.camX=this.camera.x;this.camY=this.camera.y;
   const l=this.camX,u=this.camY,right=l+vw,bottom=u+vh,inView=(x,y,w,h)=>x+w>=l&&x<=right&&y+h>=u&&y<=bottom;
-  c.setTransform(1,0,0,1,-l,-u);
+  c.setTransform(cw/vw,0,0,ch/vh,-l*cw/vw,-u*ch/vh);
   for(let y=Math.floor(u/tileSize);y<=Math.floor(bottom/tileSize);y++)for(let x=Math.floor(l/tileSize);x<=Math.floor(right/tileSize);x++){
    const key=x+','+y;let tile=this.tiles.get(key);
    if(tile)this.tiles.delete(key);else tile=terrainTile(x,y);
@@ -151,13 +162,22 @@ export class Renderer{
   for(const f of [pool,gardenPool])if(inView(f[0]-65,f[1]-45,130,80))overlay(f[1]+7,c=>fountain(c,f,t));
   if(game.active('plant'))for(const [x,y,w,h] of gardens.slice(0,4))for(let i=12;i<w-10;i+=7)oval(c,x+i,y+h-10,2,2,'#ad5753');
   if(game.active('meal'))overlay(352,c=>{rect(c,491,341,48,8,'#8c6643');for(let i=0;i<4;i++)oval(c,497+i*10,342,4,2,'#d6bc91')});
-  for(const n of s.npcs)if(inView(n.x-30,n.y-48,64,59)&&!hide.has(n.room))overlay(n.y,c=>drawResident(c,n,game,t));
+  for(let i=0;i<s.npcs.length;i++){
+   const actor=s.npcs[i];if(!inView(actor.x-30,actor.y-48,64,59)||hide.has(actor.room))continue;
+   const n=position(actor,2+i*2);overlay(n.y,c=>drawResident(c,n,game,t));
+  }
+  for(const [zone,f] of Object.entries(s.foundations)){
+   const [x,y]=worldPoint(zone,665,422);if(!inView(x-35,y-25,76,45))continue;
+   overlay(y+1,c=>{carpet(c,x-22,y-4,44,15);rect(c,x-15,y-10,30,6,'#786340');
+    if(f.round?.stage==='serve'){oval(c,x,y-12,8,4,'#4b5e52');oval(c,x,y-13,6,2,'#cd9e65')}
+   });
+  }
   const h=s.life.horse;
   if(!s.life.mounted&&!hide.has(h.room)&&inView(h.x-24,h.y-35,55,43))overlay(h.y,c=>horse(c,h.x,h.y,h.face,false,t));
   overlay(p.y,c=>{
    const {x,y}=p,atSea=water(x,y);
    if(atSea)boat(c,x,y,'#eed9ab');
-   else{if(s.life.mounted)horse(c,x,y,p.face,p.moving,t);person(c,x,y-(s.life.mounted?12:0),'#9d332e',p.face,p.moving&&!s.life.mounted,t,'sultan',p.signalUntil>s.minutes?'signal':'',Math.cos(p.heading??Math.PI)>.65)}
+   else{if(s.life.mounted)horse(c,x,y,p.face,p.moving,t);figure(c,x,y-(s.life.mounted?12:0),p.face,p.moving&&!s.life.mounted,t,'sultan',p.signalUntil>s.minutes?'signal':'',p.heading)}
    const yy=y-(s.life.mounted?57:atSea?37:46);poly(c,[[x-3,yy-3],[x+3,yy-3],[x,yy]],'#fff1c5');
   });
   if(game.motion.length){const [x,y]=game.motion.at(-1);c.strokeStyle='#fff0c0';c.lineWidth=1;c.beginPath();c.ellipse(x,y,6,3,0,0,Math.PI*2);c.stroke()}

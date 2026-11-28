@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Palace,restore} from '../dist/src/simulation.js?v=8';
-import {callGuard,attendants,dismissGuard,encounter} from '../dist/src/protocol.js?v=8';
-import {issue,petition} from '../dist/src/council.js?v=8';
-import {manageTraffic} from '../dist/src/foot-traffic.js?v=8';
-import {gesture} from '../dist/src/gestures.js?v=8';
+import {Palace,restore} from '../dist/src/simulation.js?v=9';
+import {callGuard,attendants,dismissGuard,encounter} from '../dist/src/protocol.js?v=9';
+import {issue,petition} from '../dist/src/council.js?v=9';
+import {manageTraffic} from '../dist/src/foot-traffic.js?v=9';
+import {gesture} from '../dist/src/gestures.js?v=9';
 
 test('Maiyet çağrısı müsait muhafızları seçer ve saf aralığı değişir',()=>{
  const g=new Palace(),s=g.s,p=s.player;assert.equal(callGuard(g),3);assert.equal(callGuard(g),0);

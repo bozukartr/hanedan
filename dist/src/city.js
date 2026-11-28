@@ -1,5 +1,8 @@
 // District templates are projected onto the shared map by geography.js.
 export const quarters={
+ eyup:{name:'Eyüp',style:'garden',width:1440,height:800},
+ kasimpasa:{name:'Kasımpaşa',style:'yard',width:1440,height:800},
+ besiktas:{name:'Beşiktaş',style:'shore',width:1440,height:800},
  tahtakale:{name:'Tahtakale',style:'bazaar',width:1440,height:800},
  galata:{name:'Galata',style:'tower',width:1440,height:800},
  uskudar:{name:'Üsküdar',style:'village',width:1440,height:800},
@@ -8,6 +11,9 @@ export const quarters={
  enderun:{name:'Enderun · Üçüncü Avlu',style:'palace',width:960,height:620}
 };
 export const venues={
+ eyupImaret:['Eyüp İmareti','eyup',650,310,'kitchen'],
+ kalafat:['Kalafat Atölyesi','kasimpasa',650,350,'cargo'],
+ kayikhane:['Beşiktaş Kayıkhanesi','besiktas',825,360,'cargo'],
  tavern:['Galata Meyhanesi','galata',460,357,'tavern'],
  han:['Tahtakale Hanı','tahtakale',660,355,'han'],
  kahve:['Tahtakale Kahvehanesi','tahtakale',950,330,'coffee'],
@@ -27,6 +33,9 @@ function interior(name,interior){
 }
 // Street frontages follow the bazaar, the tower slope, the landing and the shore.
 const frontages={
+ eyup:[[170,210],[278,252],[400,278],[535,218],[770,260],[909,229],[1046,274],[1182,340],[1250,470],[990,539],[842,577],[738,620],[530,548],[294,492],[178,443]],
+ kasimpasa:[[138,218],[259,250],[390,242],[499,298],[768,282],[930,253],[1078,215],[1192,299],[1240,489],[990,519],[826,539],[549,556],[400,539],[279,491]],
+ besiktas:[[144,284],[281,241],[420,272],[572,236],[708,222],[931,265],[1082,329],[1154,435],[838,553],[691,573],[552,511],[405,461],[220,409]],
  tahtakale:[[64,292],[158,278],[262,260],[362,252],[485,237],[571,235],[751,220],[857,214],[1074,270],[1166,288],[1280,307],[1340,520],[1195,547],[1083,530],[506,559],[408,540],[317,526],[174,525]],
  galata:[[74,272],[161,238],[255,207],[408,152],[520,169],[623,204],[725,250],[824,300],[939,337],[1037,368],[1150,375],[1218,496],[1060,540],[890,523],[708,515],[592,494],[332,472]],
  uskudar:[[320,270],[444,211],[597,182],[752,154],[947,187],[1095,210],[1210,255],[1100,512],[990,539],[815,531],[680,504],[514,544],[355,569],[205,525],[113,480]],

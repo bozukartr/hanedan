@@ -1,6 +1,6 @@
-import {queueReport} from './protocol.js?v=8';
-import {worldPoint} from './geography.js?v=8';
-import {people,personnel} from './roster.js?v=8';
+import {queueReport} from './protocol.js?v=9';
+import {worldPoint} from './geography.js?v=9';
+import {people,personnel} from './roster.js?v=9';
 // District accounts and officers persist independently of the sultan's location.
 export const districts = {
   palace: {name:'Divan Meydanı', room:'court', x:500, y:350},
@@ -29,7 +29,7 @@ export function treasuryOffice(){
 export function summary(s,type,zone,amount,officer){
  const rules=mandates[type],a=s.office.accounts[zone];
  if(!rules||!a||!Number.isInteger(amount)||amount<1||amount>8||!eligible(officer,type))return 'Emrin kapsamını ve vekilini belirleyin.';
- if(['mandate','supervise','construction','courier'].includes(s.npcs.find(n=>n.id===officer)?.duty)||s.office.jobs.some(j=>j.officer===officer))return 'Bu vekil başka bir emri yürütüyor.';
+ if(['mandate','supervise','construction','courier','vakif','vakifGuest'].includes(s.npcs.find(n=>n.id===officer)?.duty)||s.office.jobs.some(j=>j.officer===officer))return 'Bu vekil başka bir emri yürütüyor.';
  if(personnel.get(officer).slot===8&&!aide(s,officer))return 'Bu birimin müsait icra görevlisi yok.';
  if(s.gold<rules.cost*amount)return 'Hazinedeki akçe bu tahsisat için yetersiz.';
  if(type==='provision'&&s.stores.grain<amount)return 'İskele ambarında yeterli zahire yok.';

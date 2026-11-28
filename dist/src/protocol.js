@@ -1,6 +1,6 @@
-import {canStand,water,locationAt} from './geography.js?v=8';
-import {clear} from './world-route.js?v=8';
-import {travel} from './navigation.js?v=8';
+import {canStand,water,locationAt} from './geography.js?v=9';
+import {clear} from './world-route.js?v=9';
+import {travel} from './navigation.js?v=9';
 
 export const household=()=>({formation:'close',reports:[]});
 export const attendants=s=>s.npcs.filter(n=>n.duty==='escort');
@@ -58,7 +58,7 @@ export function encounter(game,n,d,dt){
    if(locationAt(x,y,s)===n.room&&clear([n.x,n.y],[x,y],s)){steps=[[x,y]];break}
   }
  }
- n.greeted=true;n.path=[];n.reaction={pose:isGuard(d)?'salute':'bow',steps,until:s.minutes+(steps.length?2.9:1.9)};
+ n.greeted=true;n.path=[];n.reaction={pose:isGuard(d)?'salute':'bow',steps,until:s.minutes+(steps.length?2.9:1.9)*d.character.greeting};
  n.face=Math.sign(-dx)||n.face;return true;
 }
 export function queueReport(game,job,site,result,actor){

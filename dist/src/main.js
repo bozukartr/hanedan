@@ -1,22 +1,32 @@
-import {portrait} from './art.js?v=8';
-import {attendants,callGuard,dismissGuard} from './protocol.js?v=8';
-import {worldPoint,landmark,buildingAt,isOpen,locationAt} from './geography.js?v=8';
-import {commission} from './estate.js?v=8';
-import {parcels} from './city.js?v=8';
-import {movementStick} from './touch.js?v=8';
-import {departments,personnel} from './roster.js?v=8';
-import {goods,trades,workStatus} from './work.js?v=8';
-import {districts,mandates,officers,eligible,issue,revoke,summary,petition} from './council.js?v=8';
-import {rooms,clockText,dateText} from './data.js?v=8';
-import {Palace} from './simulation.js?v=8';
-import {Renderer} from './render.js?v=8';
-import {targets,usePlace,dismount,consume} from './life.js?v=8';
-import {districtName} from './district.js?v=8';
-import {chart,overview} from './cartography.js?v=8';
-import {icons} from './icons.js?v=8';
+import {figure} from './illustration.js?v=9';
+import {endow,kitchens,foundationStatus} from './foundations.js?v=9';
+import {Steering} from './motion.js?v=9';
+import {portrait} from './art.js?v=9';
+import {attendants,callGuard,dismissGuard} from './protocol.js?v=9';
+import {worldPoint,landmark,buildingAt,isOpen,locationAt} from './geography.js?v=9';
+import {commission} from './estate.js?v=9';
+import {parcels} from './city.js?v=9';
+import {movementStick} from './touch.js?v=9';
+import {departments,personnel} from './roster.js?v=9';
+import {goods,trades,workStatus} from './work.js?v=9';
+import {districts,mandates,officers,eligible,issue,revoke,summary,petition} from './council.js?v=9';
+import {rooms,clockText,dateText} from './data.js?v=9';
+import {Palace} from './simulation.js?v=9';
+import {Renderer} from './render.js?v=9';
+import {targets,usePlace,dismount,consume} from './life.js?v=9';
+import {districtName} from './district.js?v=9';
+import {chart,overview} from './cartography.js?v=9';
+import {icons} from './icons.js?v=9';
 const $=id=>document.getElementById(id),world=$('world'),dialog=$('dialog'),body=$('modalbody');
 let storage;try{storage=window.localStorage}catch{}
 const game=Palace.load(storage),s=game.s,renderer=new Renderer(world),keys=new Set();
+const steering=new Steering(),step=1/30,previous=new Float64Array(2+s.npcs.length*2);
+let remainder=0;
+function capture(){
+ previous[0]=s.player.x;previous[1]=s.player.y;
+ for(let i=0;i<s.npcs.length;i++){previous[2+i*2]=s.npcs[i].x;previous[3+i*2]=s.npcs[i].y}
+}
+capture();
 const stick=movementStick($('stick'));
 let view='',t=0,last=performance.now(),uiTime=0,saveTime=0,msgUntil=0,storageOK=true,soundContext;
 const el=(tag,txt)=>{const a=document.createElement(tag);a.textContent=txt;return a};
@@ -27,14 +37,14 @@ function toggleSound(){s.sound=!s.sound;beep();save();menu()}
 function button(title,detail,action,disabled=false){const b=el('button','');b.append(el('strong',title));if(detail)b.append(el('small',detail));b.disabled=disabled;b.onclick=()=>{beep();action()};body.append(b);return b}
 function modal(id,cap,title){
  const switching=!dialog.open||view!==id;
- keys.clear();stick.reset();view=id;$('modalcap').textContent=cap;$('modaltitle').textContent=title;
+ keys.clear();stick.reset();steering.reset();view=id;dialog.dataset.view=id;$('modalcap').textContent=cap;$('modaltitle').textContent=title;
  body.replaceChildren();if(!dialog.open)dialog.showModal();
  for(const tab of $('panelnav').children){
   if(tab.dataset.view===id)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');
  }
  if(switching){body.scrollTop=0;$('close').focus({preventScroll:true})}
 }
-function close(){if(dialog.open)dialog.close();view='';world.focus({preventScroll:true})}
+function close(){if(dialog.open)dialog.close();capture();remainder=0;view='';world.focus({preventScroll:true})}
 dialog.addEventListener('cancel',e=>{e.preventDefault();close()});$('close').onclick=close;
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 game.register('chronicle',{event(type,text){if(type==='record'){toast(text);beep(310);refresh();save()}}});
@@ -49,7 +59,7 @@ function census(selected='divan'){
  button(active?'Öncelikli mesai yürürlükte':'Birime öncelik ver',active?'Kalan süre '+Math.ceil(s.priority[selected]-s.minutes)+' dakika':'180 akçe · Altı saat boyunca işler %50 daha hızlı ilerler.',()=>{
   s.gold-=180;s.priority[selected]=s.minutes+360;game.log(unit[1]+' için öncelikli mesai buyuruldu.');census(selected)
  },active||s.gold<180);
- button('Bir saat geçir','Tüm birimlerin mesaisi sürer.',()=>{advanceClock(60);census(selected)});
+ button('Bir saat geçir','Tüm birimlerin mesaisi sürer.',()=>advanceClock(60,()=>census(selected)));
  const search=el('input','');search.type='search';search.placeholder='281 kişi içinde ad veya görev ara';search.setAttribute('aria-label','Tüm teşkilatta ara');search.className='directory-search';body.append(search);
  const list=el('div','');body.append(list);
  function showPeople(){
@@ -66,14 +76,29 @@ function census(selected='divan'){
  search.oninput=showPeople;showPeople();
 
 }
-function advanceClock(minutes,stopAtReport=false){
- const end=s.minutes+minutes,received=new Set(s.household.reports.filter(r=>r.stage==='delivered').map(r=>r.number));
+function newReport(){
+ const received=new Set(s.household.reports.filter(r=>r.stage==='delivered').map(r=>r.number));
+ return ()=>s.household.reports.some(r=>r.stage==='delivered'&&!received.has(r.number));
+}
+function advanceClock(minutes,done,stop=()=>false){
+ const start=s.minutes,end=start+minutes;
  game.motion=[];game.target=null;
- while(s.minutes<end&&(!stopAtReport||!s.household.reports.some(r=>r.stage==='delivered'&&!received.has(r.number))))game.tick(.25);
- save();refresh();
+ modal('waiting','RÛZNÂME','Vakit geçiyor');
+ const progress=el('progress','');progress.max=minutes;progress.value=0;progress.setAttribute('aria-label','Geçen oyun dakikası');body.append(progress);
+ function finish(){save();refresh();done()}
+ button('Beklemeyi bitir','Şimdiye kadar yapılan işler kaydedilir.',finish);
+ function stepClock(){
+  if(!progress.isConnected||!dialog.open||view!=='waiting')return;
+  const slice=performance.now()+7;
+  while(s.minutes<end&&!stop()&&performance.now()<slice)game.tick(.25);
+  progress.value=s.minutes-start;
+  if(s.minutes>=end||stop())finish();else requestAnimationFrame(stepClock);
+ }
+ requestAnimationFrame(stepClock);
 }
 function decrees(type='provision',zone='kitchen',officer='porter',amount=1){
  modal('orders','DİVAN-I HÜMAYUN','Hüküm ver');
+ button('Mahalle sofraları','Vakıf kur veya devam eden dağıtımı izle.',foundations);
  const appeal=petition(s);
  if(appeal)button('Divana gelen arz',appeal.reason,()=>{decrees(appeal.type,appeal.zone,appeal.officer,appeal.amount);body.querySelector('.primary').focus()}).classList.add('appeal');
  const fields=el('div','');fields.className='fields';body.append(fields);
@@ -104,7 +129,7 @@ function decrees(type='provision',zone='kitchen',officer='porter',amount=1){
   row.append(button('Hükmü geri al','№ '+j.id,()=>{revoke(game,j.id);decrees()}));
 
  }
- if(s.office.jobs.length||s.household.reports.some(r=>r.stage!=='delivered'))button('Sonraki arza kadar bekle','En çok dört oyun saati geçir.',()=>{advanceClock(240,true);decrees(type,zone,officer,amount)});
+ if(s.office.jobs.length||s.household.reports.some(r=>r.stage!=='delivered'))button('Sonraki arza kadar bekle','En çok dört oyun saati geçir.',()=>advanceClock(240,()=>decrees(type,zone,officer,amount),newReport()));
  if(s.events.length>1)body.append(el('p',s.events.at(-1).text));
  button('Mesai defteri','Saray, iskele ve çarşıdaki herkesin işi',census);
  button('Divanı topla','Sadrazam, kapıcıbaşı ve kâtip Kubbealtı’na gelir.',()=>{game.order('council');close()},game.active('council')||s.office.jobs.some(j=>['vizier','lala','scribe'].includes(j.officer)));
@@ -128,11 +153,11 @@ function reports(){
   row.append(el('strong','Hüküm '+r.number+' · '+r.zone),el('span',r.stage==='delivered'?r.result:r.stage==='collect'?carrier+' sonucu almaya gidiyor.':carrier+' huzura geliyor.'));body.append(row);
   if(r.stage==='delivered')r.read=true;
  }
- if(s.office.jobs.length||s.household.reports.some(r=>r.stage!=='delivered'))button('Sonraki arza kadar bekle','En çok dört oyun saati.',()=>{advanceClock(240,true);reports()});
+ if(s.office.jobs.length||s.household.reports.some(r=>r.stage!=='delivered'))button('Sonraki arza kadar bekle','En çok dört oyun saati.',()=>advanceClock(240,()=>reports(),newReport()));
  save();refresh();
 }
 function codex(){modal('log','SARAY DEFTERİ','Vekayinâme');for(const a of s.events.slice().reverse()){const row=el('div','');row.className='entry';row.append(el('time',dateText(a.time)+' · '+clockText(a.time)),el('span',a.text));body.append(row)}}
-function navigateTo(x,y,target){if(!game.moveTo(x,y,target)){toast('Bu nokta kapalı. Yakınında açık bir yer seç.');return false}return true}
+function navigateTo(x,y,target){steering.reset();if(!game.moveTo(x,y,target)){toast('Bu nokta kapalı. Yakınında açık bir yer seç.');return false}return true}
 function guide(id,parcel){
  const p=parcels[parcel],where=p?worldPoint(p.room,p.x+24,p.y+12):landmark(id);
  if(navigateTo(...where,p?{kind:'estate',id:parcel}:null)){game.pin={x:where[0],y:where[1]};close()}
@@ -149,7 +174,7 @@ function estate(id){
  },s.gold<p.price);
  else if(job.status==='building'){
   body.append(el('p',job.progress?'İnşaat ilerliyor · %'+Math.floor(job.progress/1.2):'Yapı kalfası ve usta arsaya gidiyor.'));
-  button('İnşaatı bekle','En çok altı oyun saati geçir.',()=>{const end=s.minutes+360;game.motion=[];game.target=null;while(s.minutes<end&&job.status==='building')game.tick(.25);save();refresh();estate(id)});
+  button('İnşaatı bekle','En çok altı oyun saati geçir.',()=>advanceClock(360,()=>estate(id),()=>job.status!=='building'));
  }else body.append(el('p','Mülk kaydı tamamlandı. Yapıyı ziyaret edebilirsin.'));
  button('Yerinde gör',rooms[p.room].name,()=>guide(job?.status==='owned'?id:p.room,job?.status==='owned'?undefined:id));
  button('Mülk defterine dön','',estates);
@@ -157,7 +182,11 @@ function estate(id){
 function atlas(){
  modal('map','İSTANBUL','Şehir haritası');
  const map=el('canvas','');map.className='atlas';map.setAttribute('aria-label','İstanbul haritası üzerinde hedef seç');body.append(map);
- const {draw,pick}=overview(map,game);
+ const {draw,change,focus}=overview(map,game,(x,y)=>{select.value='';mark(x,y,rooms[locationAt(x,y,s)].name)});
+ const bar=el('div','');bar.className='maptools';body.append(bar);
+ for(const [label,action] of [['−',()=>change(.5)],['+',()=>change(2)],['Konumum',()=>focus(s.player.x,s.player.y)]]){
+  const key=el('button',label);key.setAttribute('aria-label',label==='+'?'Yakınlaştır':label==='−'?'Uzaklaştır':label);key.onclick=action;bar.append(key);
+ }
  const note=el('p','Haritada bir yere dokun veya listeden bir hedef seç.');body.append(note);
  const select=el('select','');select.setAttribute('aria-label','Harita hedefi');
  const empty=el('option','Hedef seç…');empty.value='';select.append(empty);
@@ -169,8 +198,7 @@ function atlas(){
   if(game.pin&&navigateTo(game.pin.x,game.pin.y))close();
  },!game.pin);
  function mark(x,y,name){game.pin={x,y};draw();go.disabled=false;note.textContent='Hedef · '+name}
- map.onclick=e=>{const [x,y]=pick(e);select.value='';mark(x,y,rooms[locationAt(x,y,s)].name)};
- select.onchange=()=>{if(select.value)mark(...landmark(select.value),rooms[select.value].name)};
+ select.onchange=()=>{if(select.value){const pt=landmark(select.value);focus(...pt);mark(...pt,rooms[select.value].name)}};
  if(game.pin)note.textContent='Hedef · '+rooms[locationAt(game.pin.x,game.pin.y,s)].name;
  button('Emlak ve imar','Evler, yalılar ve arsalar',estates);
 }
@@ -181,9 +209,30 @@ function bag(){
  button('Matara · '+l.water+'/3','Su iç',()=>{consume(game,'water');bag()},!l.water||l.thirst>=100);
 
 }
+function foundations(selected='eyup'){
+ modal('foundations','VAKFİYE','Mahalle sofraları');
+ const picker=el('select','');picker.setAttribute('aria-label','Vakıf mahallesi');
+ for(const key of Object.keys(kitchens)){const option=el('option',rooms[key].name);option.value=key;picker.append(option)}
+ picker.value=selected;picker.onchange=()=>foundations(picker.value);body.append(picker);
+ const f=s.foundations[selected],round=f?.round;
+ body.append(el('p',foundationStatus(f)),el('p',(f?.served??0)+' haneye pay ulaştı · Vakıf kasası '+(f?.fund??0)+' akçe'));
+ if(round)body.append(el('p',personnel.get(round.carrier).name+' dağıtımdan sorumlu.'));
+ button(f?'Tahsisatı yenile':'Sofra kurdur','360 akçe · Üç dağıtım. Vekil her dağıtım için iskeleden bir çuval zahire alır, mahallede dört haneye pay verir.',()=>{
+  if(endow(game,selected))foundations(selected)
+ },s.gold<360||f?.fund>0).classList.add('primary');
+ if(f){button(f.paused?'Dağıtımı sürdür':'Sonraki dağıtımı durdur',round?'Başlayan dağıtım tamamlanır.':'',()=>{f.paused=!f.paused;save();foundations(selected)});
+ button('Bir saat geçir','Vekiller ve mahalleli işlerine devam eder.',()=>advanceClock(60,()=>foundations(selected)))}
+ button('Sofranın yerini göster',rooms[selected].name,()=>{atlas();const picker=body.querySelector('select');picker.value=selected;picker.onchange()});
+}
 function wheel(){
- modal('wheel','HÜKÜMDAR','Hızlı menü');
- button('Hüküm ver','F',decrees);button('Maiyet','G',retinue);button('Teşkilat','T',census);button('Harita','M',atlas);button('Heybe','I',bag);button('Vekayinâme','J',codex);
+ modal('wheel','SULTAN SÜLEYMAN','Buyruk');
+ const commands=[['Hüküm','F','scroll',decrees],['Vakıflar','V','leaf',foundations],['Maiyet','G','people',retinue],['Teşkilat','T','crown',census],['Harita','M','map',atlas],['Defter','J','book',codex]];
+ for(const [i,[name,key,icon,fn]] of commands.entries()){
+  const b=button(name,'',fn),symbol=el('i','');symbol.dataset.icon=icon;b.prepend(symbol);b.append(el('kbd',key));
+  const angle=i*Math.PI/3-Math.PI/2;b.style.left=(50+34*Math.cos(angle))+'%';b.style.top=(50+34*Math.sin(angle))+'%';
+ }
+ const face=el('canvas','');face.width=100;face.height=110;face.className='seal-portrait';body.append(face);
+ portrait(face.getContext('2d'),'#822f39',true);icons(body);
 }
 function menu(){
  modal('menu','HANEDAN','Oyun duraklatıldı');
@@ -199,13 +248,17 @@ function help(){modal('help','OYUN KONTROLLERİ','Sarayda dolaş');
  for(const a of ['WASD veya yön tuşlarıyla yürü. Shift ile koş. Dokunmatik ekranda çubuğu sürükleyerek yürü, kenarına çekerek koş. Zemine dokunarak da yürüyebilirsin.','Açık kapılardan yürüyerek gir. E ile yakındaki kişi, at veya tezgâhla etkileş. R ile attan in.','F hüküm, G maiyet, T teşkilat, I heybe, M harita, J vekayinâme. Oyun alanında Tab hızlı menüyü açar.','Doğuda çarşı, güneydoğuda iskele var. Haritada bu yerleri işaretleyebilirsin.','Boşluk veya Esc oyunu duraklatır.'])body.append(el('p',a))}
 function talk(n){
  const d=game.note(n);modal('talk',d.role.toLocaleUpperCase('tr'),d.name);
+ const badge=el('canvas','');badge.width=102;badge.height=112;badge.className='character-study';badge.setAttribute('aria-label',d.name);body.append(badge);
+ const ink=badge.getContext('2d');ink.fillStyle='#d6c6a1';ink.fillRect(0,0,102,112);ink.scale(2.25,2.25);
+ figure(ink,22,45,1,false,0,['kapi','ocak'].includes(d.unit)?'guard':d.role,'',Math.PI,d.character);
  const tasks={escort:'Emriniz üzere yanınızdayım, hünkârım.',meal:'İmaret sofrasını meydana kuruyorum, hünkârım.',watch:'Kapılarda devriyedeyim, hünkârım.',plant:'Gül tarhlarının bakımındayım, hünkârım.',council:'Divan için Kubbealtı’nda toplanıyoruz, hünkârım.'};
- body.append(el('p','“'+(tasks[n.duty]||d.line)+'”'));
+ body.append(el('p','“'+(tasks[n.duty]||n.memory||d.line)+'”'),el('small',d.rank+' · '+d.character.name));
  body.append(el('p',workStatus(n,s)+' · '+n.work.cycles+' iş tamamlandı.'));
  if(officers.includes(n.id))button('Vazife tevdi et','Bu görevliye hüküm yaz.',()=>decrees(Object.keys(mandates).find(type=>eligible(n.id,type)),'kitchen',n.id));
- button('Ahvali sor','Sarayın bugünkü durumunu öğren.',()=>{body.querySelector('p').textContent='“'+(s.peace>=85?'Saray halkının gönlü ferah.':'Meydan sakin, hünkârım.')+' Hazinede '+s.gold.toLocaleString('tr-TR')+' akçe var. '+(game.active('meal')?'İmaret sofrası meydana kuruldu.':'Yeni arzlarınızı bekleriz.')+'”'});
- button(n.duty==='escort'?'Görevine gönder':'Maiyete al',n.duty==='escort'?'Günlük işine döner.':'Sarayda sana refakat eder.',()=>{game.escort(n);close()},['mandate','supervise','construction','courier'].includes(n.duty));
- button('İhsanda bulun','40 akçe · İtibar +1 · Günde bir kez',()=>{s.gold-=40;s.esteem=Math.min(100,s.esteem+1);s.lastGrant=Math.floor(s.minutes/1440);game.log(d.name+' için 40 akçe ihsan buyuruldu.');close()},s.gold<40||s.lastGrant===Math.floor(s.minutes/1440))
+ button('Ahvali sor','Kendi ağzından dinle.',()=>{body.querySelector('p').textContent='“'+(n.memory||d.character.line)+'”'});
+
+ button(n.duty==='escort'?'Görevine gönder':'Maiyete al',n.duty==='escort'?'Günlük işine döner.':'Sarayda sana refakat eder.',()=>{game.escort(n);close()},['mandate','supervise','construction','courier','vakif','vakifGuest'].includes(n.duty));
+ button('İhsanda bulun','40 akçe · İtibar +1 · Günde bir kez',()=>{s.gold-=40;n.memory='Bana verdiğiniz kırk akçelik ihsanı unutmadım, hünkârım.';s.esteem=Math.min(100,s.esteem+1);s.lastGrant=Math.floor(s.minutes/1440);game.log(d.name+' için 40 akçe ihsan buyuruldu.');close()},s.gold<40||s.lastGrant===Math.floor(s.minutes/1440))
 }
 function perform(obj){if(obj?.kind==='npc')talk(obj.item);else if(obj?.kind==='estate')estate(obj.id);
  else if(obj?.kind==='place'){if(obj.item.id==='gather'){gather();return}if(obj.item.id.startsWith('estate-')){estate(obj.item.id.slice(7));return}if(['sack','oven'].includes(obj.item.id)){decrees(obj.item.id==='sack'?'provision':'relief','kitchen',obj.item.id==='sack'?'porter':'cook');return}const result=usePlace(game,obj.item.id);if(result)toast(result)}
@@ -215,7 +268,7 @@ function gather(){
  const near=s.npcs.filter(n=>n.room===p.room&&Math.hypot(n.x-p.x,n.y-p.y)<250).slice(0,8);
  if(!near.length)body.append(el('p','Şu an çevrede sohbet eden kimse yok.'));
  for(const n of near)button(game.note(n).name,workStatus(n,s),()=>talk(n));
- button('Burada yarım saat geçir','Mahallelinin mesaisi ve ziyaretleri sürer.',()=>{advanceClock(30);gather()});
+ button('Burada yarım saat geçir','Mahallelinin mesaisi ve ziyaretleri sürer.',()=>advanceClock(30,()=>gather()));
 }
 function act(){perform(game.nearby())}
 function walkToNPC(n){
@@ -224,6 +277,7 @@ function walkToNPC(n){
 }
 function refresh(){
  const p=s.player,l=s.life;
+ $('territory').textContent=(['court','kitchen','council','arz','has','enderun','garden','icHazine'].includes(p.room)&&p.x<815?'Topkapı Sarayı':p.room==='strait'?'Boğaziçi':'İstanbul').toLocaleUpperCase('tr');
  $('area').textContent=p.room==='court'?districtName(p.x,p.y):rooms[p.room].name;
  $('day').textContent=dateText(s.minutes);$('time').textContent=clockText(s.minutes);
  $('gold').textContent=s.gold.toLocaleString('tr-TR')+' akçe';
@@ -237,8 +291,8 @@ function refresh(){
  $('interact').hidden=!a;
  chart($('radar').getContext('2d'),game,p.x,p.y,.28)
 }
-$('seal').onclick=()=>decrees();$('menu').onclick=menu;$('interact').onclick=act;$('mapkey').onclick=atlas;$('retinue').onclick=retinue;$('dispatch').onclick=reports;$('ride').onclick=()=>dismount(game);
-const pages={orders:decrees,census,map:atlas,log:codex,bag};
+$('seal').onclick=wheel;$('menu').onclick=menu;$('interact').onclick=act;$('mapkey').onclick=atlas;$('dispatch').onclick=reports;$('ride').onclick=()=>dismount(game);
+const pages={foundations,orders:decrees,census,map:atlas,log:codex,bag};
 for(const tab of $('panelnav').children)tab.onclick=()=>pages[tab.dataset.view]();
 world.addEventListener('pointerdown',e=>{world.focus({preventScroll:true});
  const [x,y]=renderer.project(e.clientX,e.clientY);
@@ -248,19 +302,25 @@ world.addEventListener('pointerdown',e=>{world.focus({preventScroll:true});
  navigateTo(x,y)
 });
 window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
- if(dialog.open){if(view==='wheel'){const fn={m:atlas,f:decrees,i:bag,j:codex,tab:close}[k];if(fn){e.preventDefault();fn()}}return}
+ if(dialog.open){if(view==='wheel'){const fn={m:atlas,f:decrees,v:foundations,g:retinue,t:census,i:bag,j:codex,tab:close}[k];if(fn){e.preventDefault();fn()}}return}
  if(k==='tab'&&document.activeElement!==world)return;
  if((k===' '||k==='enter')&&e.target.closest?.('button'))return;
  if(k==='tab')e.preventDefault();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
- keys.add(k);if(e.repeat)return;const fn={e:act,f:decrees,g:retinue,t:census,m:atlas,j:codex,'?':help,' ':menu,escape:menu,tab:wheel,i:bag,r:()=>dismount(game)}[k];if(fn)fn()});
-window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();stick.reset()});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{keys.clear();stick.reset();last=performance.now();if(document.hidden)save()});
+ keys.add(k);if(e.repeat)return;const fn={e:act,f:decrees,v:foundations,g:retinue,t:census,m:atlas,j:codex,'?':help,' ':menu,escape:menu,tab:wheel,i:bag,r:()=>dismount(game)}[k];if(fn)fn()});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();stick.reset()});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{keys.clear();stick.reset();steering.reset();last=performance.now();if(document.hidden)save()});
 function frame(now){
  const dt=Math.min(.25,Math.max(0,(now-last)/1000));last=now;
- if(!dialog.open&&!document.hidden){t+=dt;const on=(...input)=>input.some(k=>keys.has(k))?1:0;for(let remaining=dt;remaining>0;remaining-=.04)game.tick(Math.min(.04,remaining),on('d','arrowright')-on('a','arrowleft')+stick.x,on('s','arrowdown')-on('w','arrowup')+stick.y,keys.has('shift')||stick.run);
+ if(!dialog.open&&!document.hidden){t+=dt;remainder+=dt;
+ const on=(...input)=>input.some(k=>keys.has(k))?1:0;
+ while(remainder>=step){
+  capture();
+  const speed=steering.step(on('d','arrowright')-on('a','arrowleft')+stick.x,on('s','arrowdown')-on('w','arrowup')+stick.y,step);
+  game.tick(step,steering.x,steering.y,keys.has('shift')||stick.run,speed);remainder-=step;
+ }
  if(game.target&&!game.motion.length){const target=game.target;game.target=null;
  if(target.kind==='npc'){if(Math.hypot(target.item.x-s.player.x,target.item.y-s.player.y)<=34)talk(target.item);else walkToNPC(target.item)}
  else perform(target)}
  }
- renderer.render(game,t);if(now>uiTime){refresh();uiTime=now+230}if(now>msgUntil)$('message').style.display='none';if(now>saveTime){save();saveTime=now+5000}requestAnimationFrame(frame);
+ if(!dialog.open||!renderer.viewWidth)renderer.render(game,t,dt,remainder/step,previous);if(now>uiTime){refresh();uiTime=now+230}if(now>msgUntil)$('message').style.display='none';if(now>saveTime){save();saveTime=now+5000}requestAnimationFrame(frame);
 }
-portrait($('likeness').getContext('2d'),'#863e35',true);icons();refresh();requestAnimationFrame(frame);
+icons();refresh();requestAnimationFrame(frame);

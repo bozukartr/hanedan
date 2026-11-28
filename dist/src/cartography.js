@@ -1,7 +1,7 @@
-import {bounds,buildings,gardens,cottages,walls,groves,monuments,isOpen,landmark} from './geography.js?v=8';
-import {baseMap} from './terrain.js?v=8';
-import {parcels} from './city.js?v=8';
-export const chartNames=[['court','Topkapı Sarayı'],['tahtakale','Tahtakale'],['galata','Galata'],['bogaz','Boğaziçi'],['uskudar','Üsküdar'],['strait','Boğaz']];
+import {bounds,buildings,gardens,cottages,walls,groves,monuments,isOpen,landmark} from './geography.js?v=9';
+import {baseMap} from './terrain.js?v=9';
+import {parcels} from './city.js?v=9';
+export const chartNames=[['eyup','Eyüp'],['kasimpasa','Kasımpaşa'],['besiktas','Beşiktaş'],['court','Topkapı Sarayı'],['tahtakale','Tahtakale'],['galata','Galata'],['bogaz','Boğaziçi'],['uskudar','Üsküdar'],['strait','Boğaz']];
 export function chart(c,game,cx,cy,scale,overview=false){
  const w=c.canvas.width,h=c.canvas.height,s=game.s;
  c.save();c.fillStyle='#989b74';c.fillRect(0,0,w,h);c.translate(w/2-cx*scale,h/2-cy*scale);c.scale(scale,scale);
@@ -33,10 +33,29 @@ export function chart(c,game,cx,cy,scale,overview=false){
  const [x,y]=xy(s.player.x,s.player.y);
  c.save();c.translate(x,y);c.rotate(s.player.heading||0);c.beginPath();c.moveTo(0,-7);c.lineTo(5,5);c.lineTo(0,3);c.lineTo(-5,5);c.closePath();c.fillStyle='#fff2c9';c.fill();c.strokeStyle='#3c493a';c.lineWidth=1.6;c.stroke();c.restore();
 }
-export function overview(canvas,game){
+export function overview(canvas,game,onMark){
  const [l,t,r,b]=bounds;canvas.width=800;canvas.height=Math.round(800*(b-t)/(r-l));
- const scale=canvas.width/(r-l),cx=(l+r)/2,cy=(t+b)/2;
- const draw=()=>chart(canvas.getContext('2d'),game,cx,cy,scale,true);
- function pick(e){const box=canvas.getBoundingClientRect();return [l+(e.clientX-box.left)/box.width*(r-l),t+(e.clientY-box.top)/box.height*(b-t)]}
- draw();return {draw,pick};
+ const base=canvas.width/(r-l);let zoom=1,cx=(l+r)/2,cy=(t+b)/2,drag;
+ function draw(){
+  const marginX=(r-l)/(2*zoom),marginY=(b-t)/(2*zoom);
+  cx=Math.max(l+marginX,Math.min(r-marginX,cx));cy=Math.max(t+marginY,Math.min(b-marginY,cy));
+  chart(canvas.getContext('2d'),game,cx,cy,base*zoom,true);
+ }
+ function change(factor,point){zoom=Math.max(1,Math.min(12,zoom*factor));if(point)[cx,cy]=point;draw()}
+ function offset(e){
+  const box=canvas.getBoundingClientRect();
+  return [(e.clientX-box.left-box.width/2)*canvas.width/box.width/(base*zoom),(e.clientY-box.top-box.height/2)*canvas.height/box.height/(base*zoom)];
+ }
+ canvas.onpointerdown=e=>{if(drag)return;canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy,offset:offset(e),moved:false}};
+ canvas.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5&&!drag.moved)return;
+  drag.moved=true;const [dx,dy]=offset(e);cx=drag.cx+drag.offset[0]-dx;cy=drag.cy+drag.offset[1]-dy;draw();
+ };
+ canvas.onpointerup=e=>{if(drag?.id!==e.pointerId)return;const selected=!drag.moved;drag=null;if(selected){const [x,y]=offset(e);onMark(cx+x,cy+y)}};
+ canvas.onpointercancel=()=>{drag=null};canvas.onlostpointercapture=()=>{drag=null};
+ canvas.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=offset(e),old=zoom;
+  zoom=Math.max(1,Math.min(12,zoom*(e.deltaY<0?1.3:1/1.3)));cx+=x*(1-old/zoom);cy+=y*(1-old/zoom);draw();
+ },{passive:false});
+ draw();return {draw,change,focus(x,y){zoom=Math.max(zoom,4);cx=x;cy=y;draw()}};
 }

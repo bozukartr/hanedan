@@ -1,19 +1,20 @@
-import {manageTraffic} from './foot-traffic.js?v=8';
-import {household,attendants,encounter,followFormation,carryReport,dispatchReports} from './protocol.js?v=8';
-import {parcels} from './city.js?v=8';
-import {tickEstate,constructionPost} from './estate.js?v=8';
-import {worldPoint,canStand,locationAt,water,settle} from './geography.js?v=8';
-import {worldRoute,mapRevision,clear} from './world-route.js?v=8';
-import {routineSite,period,jobTravel} from './daylife.js?v=8';
-import {newStores,occupation,shift,workshop} from './work.js?v=8';
-import {treasuryOffice,tickOrders} from './council.js?v=8';
-import {people as cast,personnel} from './roster.js?v=8';
-import {rooms,orders} from './data.js?v=8';
-import {travel} from './navigation.js?v=8';
-import {initialLife, targets, moveSpeed, updateNeeds, dismount} from './life.js?v=8';
+import {advanceFoundations} from './foundations.js?v=9';
+import {manageTraffic} from './foot-traffic.js?v=9';
+import {household,attendants,encounter,followFormation,carryReport,dispatchReports} from './protocol.js?v=9';
+import {parcels} from './city.js?v=9';
+import {tickEstate,constructionPost} from './estate.js?v=9';
+import {worldPoint,canStand,locationAt,water,settle} from './geography.js?v=9';
+import {worldRoute,mapRevision,clear} from './world-route.js?v=9';
+import {routineSite,period,jobTravel} from './daylife.js?v=9';
+import {newStores,occupation,shift,workshop} from './work.js?v=9';
+import {treasuryOffice,tickOrders} from './council.js?v=9';
+import {people as cast,personnel} from './roster.js?v=9';
+import {rooms,orders} from './data.js?v=9';
+import {travel} from './navigation.js?v=9';
+import {initialLife, targets, moveSpeed, updateNeeds, dismount} from './life.js?v=9';
 const SAVE='hanedan.saray.v1';
 export function fresh(){
- return {version:2,household:household(),estate:{},priority:{},stores:newStores(),office:treasuryOffice(),life:initialLife(),minutes:480,player:{room:'court',x:391,y:220,face:1},gold:12400,esteem:72,peace:81,
+ return {version:2,foundations:{},household:household(),estate:{},priority:{},stores:newStores(),office:treasuryOffice(),life:initialLife(),minutes:480,player:{room:'court',x:391,y:220,face:1},gold:12400,esteem:72,peace:81,
  events:[{time:480,text:'Sultan Süleyman Divan Meydanı’na çıktı.'}],issued:{},lastGrant:-1,
  npcs:cast.map((d,i)=>{
   // Open the day with staggered commutes; inventories remain untouched until pickup.
@@ -69,7 +70,7 @@ export class Palace {
  this.log('Ferman mühürlendi: '+d.name+'.');this.emit('decree',id);return true;
  }
  assign(n,duty,room,goal,until){delete n.reaction;delete n.yieldUntil;Object.assign(n,{duty,goalRoom:room,goal:worldPoint(room,...goal),until,path:[],wait:0,point:0})}
- escort(n){if(['mandate','supervise','construction','courier'].includes(n.duty))return; if(n.duty==='escort'){this.routine(n);this.log(n.id==='guard'?'Muhafız nöbetine döndü.':'Refakat sona erdi.');return}
+ escort(n){if(['mandate','supervise','construction','courier','vakif','vakifGuest'].includes(n.duty))return; if(n.duty==='escort'){this.routine(n);this.log(n.id==='guard'?'Muhafız nöbetine döndü.':'Refakat sona erdi.');return}
  this.assign(n,'escort',n.room,[400,330],Number.MAX_SAFE_INTEGER);n.goal=[this.s.player.x,this.s.player.y];this.log(this.note(n).name+' maiyete katıldı.')}
  routine(n){const d=this.note(n);n.work.status='İş yerine dönüyor';this.assign(n,'routine',d.home,d.start,0)}
  moveTo(x,y,target=null){
@@ -80,10 +81,10 @@ export class Palace {
   return [...targets(this.s).map(e=>({kind:'place',item:e,x:e.x,y:e.y})),...this.s.npcs.map(n=>({kind:'npc',item:n,x:n.x,y:n.y}))]
    .map(a=>({...a,d:Math.hypot(a.x-p.x,a.y-p.y)})).filter(a=>a.d<=26&&clear([p.x,p.y],[a.x,a.y],this.s)).sort((a,b)=>a.d-b.d)[0];
  }
- tick(dt,dx=0,dy=0,run=false){
+ tick(dt,dx=0,dy=0,run=false,intensity=1){
  const s=this.s,p=s.player,day=Math.floor(s.minutes/1440);const lastDry=[p.x,p.y];s.minutes+=dt*1.3;p.moving=false;
  if(Math.floor(s.minutes/1440)>day){for(const a of Object.values(s.office.accounts))a.levies=Math.max(0,Math.min(12,a.levies+2));s.gold+=360;this.log('Günlük saray tahsisatı hazineye girdi: 360 akçe.')}
- if(dx||dy){this.motion=[];this.target=null;const len=Math.hypot(dx,dy),step=dt*moveSpeed(s.life,run)/len;
+ if(dx||dy){this.motion=[];this.target=null;const len=Math.hypot(dx,dy),step=dt*moveSpeed(s.life,run)*intensity/len;
  const steps=Math.max(1,Math.ceil(Math.hypot(dx*step,dy*step)/3));
  for(let i=0;i<steps;i++){
   if(dx&&canStand(p.x+dx*step/steps,p.y,s)){p.x+=dx*step/steps;p.moving=true}
@@ -97,7 +98,7 @@ export class Palace {
  if(s.minutes>=this.trafficAt){manageTraffic(s);this.trafficAt=s.minutes+.45}
  this.retinue=attendants(s);dispatchReports(this);
  for(const n of s.npcs){this.tickNPC(n,dt);if(n.moving)n.room=locationAt(n.x,n.y,s)}
- tickOrders(this);tickEstate(this,dt);
+ tickOrders(this);tickEstate(this,dt);advanceFoundations(this);
  const revision=mapRevision(s);if(this.revision!==revision){this.revision=revision;this.routes.clear();this.motion=[];this.target=null;for(const n of s.npcs){n.path=[];settle(n,s)}settle(p,s);settle(s.life.horse,s)}
 
  for(const sys of this.systems.values())sys.tick?.(dt,this);
@@ -143,7 +144,7 @@ export class Palace {
  if(when!==w.period){w.period=when;n.path=[];n.wait=0}
  const site=routineSite(d,n,s.minutes,s.estate),leg=w.leg||'source';
  const walking=when==='rest'?'İkametine dönüyor':when==='break'?'Yemek molasına gidiyor':when==='leave'?'İzin gününde gezintiye çıktı':when==='visit'?'İş çıkışı buluşmaya gidiyor':jobTravel(d,leg);
- if(n.path.length){w.status=walking;travel(n,dt,42+plan.seed%13);return}
+ if(n.path.length){w.status=walking;travel(n,dt,(42+plan.seed%13)*d.character.speed);return}
  n.wait-=dt;if(n.wait>0)return;
  const stop=worldPoint(site.room,...site.point);
  if(Math.hypot(n.x-stop[0],n.y-stop[1])>2){w.status=walking;n.path=this.route(n,...stop);return}
