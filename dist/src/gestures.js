@@ -2,6 +2,7 @@ export function gesture(n,d,s){
  if(n.reaction&&!n.moving)return n.reaction.pose;
  if(n.duty==='courier')return 'dispatch';
  if(n.moving)return '';
+ if(n.duty==='vakif'&&Object.values(s.foundations).some(f=>f.round?.carrier===n.id&&f.round.stage==='serve'))return 'stir';
  if(n.duty==='construction'&&n.goal&&Math.hypot(n.x-n.goal[0],n.y-n.goal[1])<5)return 'hammer';
  if(n.duty==='escort')return 'stand';
  if(n.duty==='mandate'){

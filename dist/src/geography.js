@@ -1,10 +1,11 @@
-import {rooms} from './data.js?v=8';
-import {stalls} from './district.js?v=8';
-import {premises} from './premises.js?v=8';
-import {venues,parcels,coffeeOpen} from './city.js?v=8';
+import {rooms} from './data.js?v=9';
+import {stalls} from './district.js?v=9';
+import {premises} from './premises.js?v=9';
+import {venues,parcels,coffeeOpen} from './city.js?v=9';
 
-export const bounds=[-1380,-2260,3450,1270];
+export const bounds=[-4100,-4170,4010,1770];
 const zones={
+ eyup:[-3810,-470,.92],kasimpasa:[-2700,-1690,.92],besiktas:[435,-3590,.92],
  court:[0,0,1],enderun:[65,-245,.7],garden:[92,-505,.65],
  tahtakale:[-1300,35,.85],galata:[-520,-1560,.9],bogaz:[85,-2230,.93],uskudar:[2070,-470,.90]
 };
@@ -26,7 +27,7 @@ export function shores(y){return [1620+83*Math.sin(y/510),2070+118*Math.sin((y+1
 export function horn(x){return -850+Math.sin(x/690)*125}
 export function water(x,y){
  const [a,b]=shores(y);
- return (x>a&&x<b)||(x<a&&Math.abs(y-horn(x))<Math.min(120,Math.max(0,(x+1270)*.095)));
+ return (x>a&&x<b)||(x<a&&Math.abs(y-horn(x))<Math.min(120,Math.max(0,(x+3970)*.080)));
 }
 export const courtPaths=[
  [[400,459],[373,378],[341,317],[327,278],[347,233],[400,183],[401,160]],
@@ -35,6 +36,12 @@ export const courtPaths=[
  [[143,328],[240,321],[341,317]],[[459,317],[550,321],[636,328]]
 ];
 export const roads=[
+ [[-1180,345],[-1600,133],[-2030,-39],[-2510,-159],[-3000,-67],[-3440,-110],[-3720,-228]],
+ [[-292,-1130],[-840,-1270],[-1250,-1360],[-1690,-1250],[-2110,-1300],[-2520,-1370]],
+ [[1484,-2010],[1430,-2470],[1270,-2810],[1170,-3160],[850,-3250],[580,-3260]],
+ [[-3690,-210],[-3350,-229],[-3220,-185],[-3000,-67],[-2720,65]],
+ [[-2440,-1380],[-2270,-1430],[-2110,-1370],[-1830,-1420]],
+ [[850,-3250],[1040,-3050],[1360,-3140],[1515,-3180]],
  [[-1180,345],[-740,396],[-225,392],[38,492],[395,460]],
  [[401,163],[400,54],[400,-77],[397,-227]],
  [[470,323],[802,326],[970,410],[1375,412],[1430,752],[1600,801]],
@@ -75,7 +82,7 @@ for(const m of monuments){const rect=[m.x,m.y,m.w,m.h];register({rect},...rect)}
 for(const s of cityStalls){const rect=[s.x,s.y-12,s.w,14];register({rect},...rect)}
 
 export const cottages=[];
-for(const id of ['tahtakale','galata','uskudar','bogaz']){
+for(const id of ['tahtakale','galata','uskudar','bogaz','eyup','kasimpasa','besiktas']){
  const [ox,oy,k]=zones[id];
  for(const [i,[x,y]] of rooms[id].blocks.entries()){
   const cx=ox+x*k,front=oy+y*k,w=59+(i%3)*7,h=34+(i%2)*10;
@@ -120,6 +127,9 @@ export function locationAt(x,y,s){
  const b=buildingAt(x,y,s);if(b)return b.id;
  if(water(x,y))return 'strait';
  if(x>shores(y)[1])return 'uskudar';
+ if(y<horn(x)&&x< -780)return 'kasimpasa';
+ if(y< -2450)return 'besiktas';
+ if(x< -1570)return 'eyup';
  if(y<horn(x))return y<-1510?'bogaz':'galata';
  if(x<0)return 'tahtakale';
  if(x<780&&y< -135)return 'garden';
@@ -135,7 +145,7 @@ const nearRoad=(x,y)=>roads.some(road=>road.slice(1).some(([bx,by],i)=>{
 }));
 let random=1520;
 function sample(){random=(Math.imul(random,1664525)+1013904223)>>>0;return random/4294967296}
-for(let i=0;i<150;i++){
+for(let i=0;i<395;i++){
  const cx=bounds[0]+90+sample()*(bounds[2]-bounds[0]-180),cy=bounds[1]+90+sample()*(bounds[3]-bounds[1]-180);
  for(let j=0;j<4;j++){
   const x=Math.round(cx+sample()*90),y=Math.round(cy+sample()*65);
@@ -167,6 +177,6 @@ export function worldPoint(id,x,y){
 export function landmark(id){
  if(id==='strait')return worldPoint(id,720,490);
  if(structure[id])return [structure[id].cx,structure[id].front-14];
- const center={court:[400,350],garden:[400,320],enderun:[480,320],tahtakale:[695,456],galata:[605,464],uskudar:[642,470],bogaz:[643,570]};
+ const center={eyup:[673,422],kasimpasa:[655,428],besiktas:[822,430],court:[400,350],garden:[400,320],enderun:[480,320],tahtakale:[695,456],galata:[605,464],uskudar:[642,470],bogaz:[643,570]};
  return worldPoint(id,...center[id]);
 }

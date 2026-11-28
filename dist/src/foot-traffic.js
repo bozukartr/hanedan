@@ -1,4 +1,4 @@
-import {clear} from './world-route.js?v=8';
+import {clear} from './world-route.js?v=9';
 
 const priority=n=>n.duty==='courier'?3:n.duty==='escort'?2:n.duty==='routine'?0:1;
 // Only pedestrians in neighbouring cells need to negotiate the same stretch of road.

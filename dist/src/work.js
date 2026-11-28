@@ -1,5 +1,5 @@
-import {worldPoint} from './geography.js?v=8';
-import {institutions} from './institutions.js?v=8';
+import {worldPoint} from './geography.js?v=9';
+import {institutions} from './institutions.js?v=9';
 // Each shift lists its inputs, outputs and duration in game minutes.
 export const trades = {
  porter: ['Gemiden zahire boşaltıyor', 15, {}, {grain:3}],
@@ -44,6 +44,8 @@ export function shift(n,minutes){
  return '';
 }
 export function workStatus(n,s){
+ if(n.duty==='vakif')return 'Vakıf sofrasını hazırlıyor';
+ if(n.duty==='vakifGuest')return 'Mahalle sofrasına gidiyor';
  if(n.duty==='courier')return 'Hükmün arzını taşıyor';
  if(n.reaction)return n.reaction.steps.length?'Padişaha yol veriyor':n.reaction.pose==='salute'?'Hünkârı selamlıyor':n.reaction.pose==='present'?'Arz sunuyor':'Hünkârın huzurunda eğiliyor';
  if(n.duty==='escort')return n.moving?'Maiyette safına geçiyor':'Hünkârın maiyetinde';

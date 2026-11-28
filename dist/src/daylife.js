@@ -1,5 +1,6 @@
-import {coffeeOpen} from './city.js?v=8';
-import {walkable} from './navigation.js?v=8';
+import {leisure} from './temperament.js?v=9';
+import {coffeeOpen} from './city.js?v=9';
+import {walkable} from './navigation.js?v=9';
 
 const workplaces={
  divan:'council',hazine:'council',vakif:'guild',posta:'lodge',kapi:'barracks',ocak:'barracks',
@@ -29,7 +30,8 @@ function desk(room,seed){
  return spot(room,x,y,46,seed);
 }
 export function itinerary(unit,zone,slot,index){
- const home=workplaces[unit],patrol=['kapi','ocak','posta'].includes(unit),seed=index+1;
+ const localTrade={vakif:'eyupImaret',tersane:'kalafat',kayik:'kayikhane'};
+ const home=localTrade[unit]??workplaces[unit],patrol=['kapi','ocak','posta'].includes(unit),seed=index+1;
  let district=zone;
  if(unit==='ahir'||unit==='saraç')district='market';
  const outside=(field[district]&&slot<3)||(patrol&&slot<6)||(['divan','hazine','vakif'].includes(unit)&&slot<2);
@@ -40,13 +42,13 @@ export function itinerary(unit,zone,slot,index){
  let receiver=desk(home,seed+45);
  if(patrol&&slot<6){const target=field.court[(seed+1)%4];receiver=spot('court',...target,37,seed)}
  const nightWatch=patrol&&(slot===2||slot===4);
- const lodging=patrol?'barracks':['lodge','house','guild','loom','tannery','press','metal','stable'][seed%8];
+ const lodging=localTrade[unit]??(patrol?'barracks':['lodge','house','guild','loom','tannery','press','metal','stable'][seed%8]);
  const bed=desk(lodging,seed+81),meal=desk(home,seed+143);
  // Neighbours meet at the same public place, at separate seats.
  const meeting=['çeşme','çarşı','rıhtım','saray yolu'][Math.floor(index/3)%4];
  const meetingPoint={'çeşme':[400,336],'çarşı':[1090,466],'rıhtım':[1398,761],'saray yolu':[461,587]}[meeting];
  const visit=spot('court',...meetingPoint,74,seed);
- const local=['tavern','han','galata','bogaz','uskudar','tahtakale'][seed%6];
+ const local=['tavern','han','galata','bogaz','uskudar','tahtakale','eyup','kasimpasa','besiktas'][seed%9];
  const social=local==='tavern'||local==='han'?desk(local,seed):spot(local,560+(seed%5)*100,488,75,seed);
  const shore=spot(['galata','uskudar','bogaz'][seed%3],610+(seed%6)*91,590,40,seed);
  const cafe=desk('kahve',seed);
@@ -65,7 +67,7 @@ export function routineSite(d,n,minutes,estate={}){
  const p=d.plan??d.socialPlan,when=period(p,minutes);
  if(when==='rest')return p.bed;
  if(when==='break')return p.meal;
- if(when==='visit')return p.seed%3===0?p.social:p.visit;
+ if(when==='visit')return leisure(d,p);
  if(when==='leave'){
   const hour=(minutes-p.offset)%1440;
   if(hour<730)return p.shore;

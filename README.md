@@ -52,7 +52,7 @@ Node.js 20 veya yenisiyle proje kökünde `npm test` çalıştır. Testler eşik
 
 ## İstanbul ve oyun içi HUD
 
-Kamera oyuncuyu izler. Saraydan doğuya yürüyerek ahırlara ve çarşıya, güneydoğuya yürüyerek iskeleye ulaşılır. Radara dokunarak haritayı açabilir ve işaret koyabilirsin. Sağ altta Hüküm ver (F) ve Maiyet (G) bulunur. Teşkilat (T), Harita (M), Defter (J) ve Heybe (I) klavyeden veya defter sekmelerinden açılır. Esc açık paneli kapatır veya oyun menüsünü açar. Dokunmatik ekranda sol çubuğu sürükleyerek yürür, kenarına çekerek koşarsın. Teşkilat araması tüm kadroda isim, görev ve birim bulur. Kırat’ın yanında E ile bin, R ile in. E ile çeşmede matara doldurabilir, çarşıda ekmek alabilir veya iskele ambarında bir vekile sevk emri verebilirsin.
+Kamera oyuncuyu izler. Saraydan doğuya yürüyerek ahırlara ve çarşıya, güneydoğuya yürüyerek iskeleye ulaşılır. Radara dokunarak haritayı açabilir ve işaret koyabilirsin. Sağ alttaki Buyruk mührü (Tab) altı kısayolu açar. Hüküm vermek için F, maiyeti çağırmak için G, vakıf kurmak için V kullanılır. Teşkilat (T), Harita (M), Defter (J) ve Heybe (I) klavyeden veya defter sekmelerinden açılır. Esc açık paneli kapatır veya oyun menüsünü açar. Dokunmatik ekranda sol çubuğu sürükleyerek yürür, kenarına çekerek koşarsın. Teşkilat araması tüm kadroda isim, görev ve birim bulur. Kırat’ın yanında E ile bin, R ile in. E ile çeşmede matara doldurabilir, çarşıda ekmek alabilir veya iskele ambarında bir vekile sevk emri verebilirsin.
 
 ## Huzur ve maiyet
 
@@ -83,3 +83,11 @@ Atölye görevlileri girdileri alır, tezgâha taşır, işler ve teslim noktas�
 Harita → Emlak ve imar ile ev veya mevcut yalı satın alınır. İki ayrı arsa cami ve yalı yapımına ayrılmıştır. Kalfayla usta sahaya geldikten sonra 120 oyun dakikası çalışır. Tamamlanan yapının içi ziyaret edilebilir.
 
 Yerleşim ve dönem için [Milli Saraylar](https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi) ve [TDV İslâm Ansiklopedisi](https://islamansiklopedisi.org.tr/kahvehane) esas alındı.
+
+## Mahalle sofraları ve yeni semtler
+
+Eyüp İmareti, Kasımpaşa Kalafathanesi ve Beşiktaş Kayıkhanesi tek haritada ziyaret edilebilir. Haritayı sürükleyebilir, büyütebilir ve seçtiğin yere rota çizebilirsin.
+
+Buyruk → Vakıflar ile seçtiğin mahalleye 360 akçe ayırabilirsin. Her dağıtım bir çuval zahire ve 120 akçe kullanır. Vekil iskeleye gidip zahireyi mahalleye götürür. Sofraya ulaşan en çok dört hane pay alır. Aynı mahallede günde bir kez dağıtım yapılır. Dağıtım kaydı ve pay alan kişilerin hatırası oyunla birlikte saklanır.
+
+Kişinin mizacı yürüyüş temposuna, selamlaşmasına ve akşam uğradığı yerlere yansır. Hareket ve kamera çizimleri, sabit aralıklarla çalışan simülasyonun iki adımı arasındaki konumu kullanır.
