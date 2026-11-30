@@ -1,16 +1,41 @@
-import {figure,groveTree as tree,poolArt as fountain} from './illustration.js?v=9';
-import {pavilion,flowerGarden as bed,carpet,boatShed} from './painted-court.js?v=9';
-import {FollowCamera} from './motion.js?v=9';
-import {gateWing,standard,bakehouseSmoke,innerGate} from './palace-art.js?v=9';
-import {gesture} from './gestures.js?v=9';
-import {seed,rect,poly,oval,star,arch,stone,building} from './art.js?v=9';
-import {house,stand,horse,carriedSack} from './istanbul-art.js?v=9';
-import {bounds,buildings,gardens,cottages,gardenPool,pool,gates,walls,water,shores,isOpen,cityStalls,monuments,groves,locationAt,worldPoint} from './geography.js?v=9';
-import {tileSize,terrainTile} from './terrain.js?v=9';
-import {parcels} from './city.js?v=9';
+import {figure,groveTree as tree,poolArt as fountain} from './illustration.js?v=10';
+import {pavilion,flowerGarden as bed,carpet,boatShed} from './painted-court.js?v=10';
+import {FollowCamera} from './motion.js?v=10';
+import {gateWing,standard,bakehouseSmoke,innerGate} from './palace-art.js?v=10';
+import {gesture} from './gestures.js?v=10';
+import {seed,rect,poly,oval,star,arch,stone,building} from './art.js?v=10';
+import {house,stand,horse,carriedSack} from './istanbul-art.js?v=10';
+import {bounds,buildings,gardens,cottages,gardenPool,pool,gates,walls,water,shores,isOpen,cityStalls,monuments,groves,locationAt,worldPoint} from './geography.js?v=10';
+import {tileSize,terrainTile} from './terrain.js?v=10';
+import {parcels} from './city.js?v=10';
 function boat(c,x,y,tint){
  poly(c,[[x-28,y],[x-19,y+8],[x+16,y+8],[x+32,y-2],[x+8,y+2]],'#604b33');rect(c,x,y-29,2,32,'#6d573b');
  poly(c,[[x-1,y-29],[x-2,y-2],[x-20,y-5]],tint);
+}
+// Courtiers greet the sultan aloud. Guards in an alay call the customary reminder of humility.
+const acclaim={bow:['Hünkârım!','Devletli sultanım','Padişahım çok yaşa!','Ömrünüz uzun olsun','Emriniz başım üstüne','Hoş geldiniz, hünkârım'],salute:['Devletlü padişahım!','Nöbet yerinde, hünkârım','Sultanım!'],present:['Arz var, hünkârım','Hükmün sonucu geldi, sultanım']};
+function voice(n,s){
+ const r=n.reaction,lines=r&&!r.steps.length&&acclaim[r.pose];if(!lines)return '';
+ let h=0;for(const ch of n.id)h=(h*31+ch.charCodeAt(0))|0;h=Math.abs(h+Math.floor(r.until));
+ if(r.pose==='salute'&&s.household.formation==='procession'&&h%2&&s.npcs.some(a=>a.duty==='escort'))return 'Mağrur olma padişahım, senden büyük Allah var!';
+ return lines[h%lines.length];
+}
+function speech(c,x,y,text,alpha){
+ c.save();c.globalAlpha=alpha;c.font='italic 600 6.3px Palatino,"Book Antiqua",Georgia,serif';
+ const w=c.measureText(text).width+10,h=10.5,l=x-w/2,top=y-h,r=2.6;
+ c.beginPath();c.moveTo(l+r,top);c.lineTo(l+w-r,top);c.quadraticCurveTo(l+w,top,l+w,top+r);c.lineTo(l+w,top+h-r);c.quadraticCurveTo(l+w,top+h,l+w-r,top+h);
+ c.lineTo(x+3,top+h);c.lineTo(x,top+h+3.6);c.lineTo(x-1.2,top+h);c.lineTo(l+r,top+h);c.quadraticCurveTo(l,top+h,l,top+h-r);c.lineTo(l,top+r);c.quadraticCurveTo(l,top,l+r,top);c.closePath();
+ c.fillStyle='#fdf5e2';c.fill();c.strokeStyle='#b0884a';c.lineWidth=.6;c.stroke();
+ c.fillStyle='#6b1f25';c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,top+h/2+.3);c.restore();
+}
+// A slowly turning gilded rosette marks where the sultan stands.
+function rosette(c,x,y,t){
+ c.save();c.translate(x,y+1);c.scale(1,.42);c.rotate(t*.22);
+ c.fillStyle='#f7dc9640';c.beginPath();c.arc(0,0,17,0,Math.PI*2);c.fill();
+ c.globalAlpha=.85;c.strokeStyle='#b98a35';c.fillStyle='#c89a3f';
+ c.lineWidth=1.3;c.beginPath();c.arc(0,0,17,0,Math.PI*2);c.stroke();c.lineWidth=.6;c.beginPath();c.arc(0,0,13.5,0,Math.PI*2);c.stroke();
+ for(let i=0;i<8;i++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(17.5,0);c.lineTo(20.5,-1.7);c.lineTo(23.5,0);c.lineTo(20.5,1.7);c.closePath();c.fill()}
+ c.restore();
 }
 function drawResident(ctx,n,game,t){
  if(water(n.x,n.y)){boat(ctx,n.x,n.y,'#decba5');return}
@@ -162,9 +187,11 @@ export class Renderer{
   for(const f of [pool,gardenPool])if(inView(f[0]-65,f[1]-45,130,80))overlay(f[1]+7,c=>fountain(c,f,t));
   if(game.active('plant'))for(const [x,y,w,h] of gardens.slice(0,4))for(let i=12;i<w-10;i+=7)oval(c,x+i,y+h-10,2,2,'#ad5753');
   if(game.active('meal'))overlay(352,c=>{rect(c,491,341,48,8,'#8c6643');for(let i=0;i<4;i++)oval(c,497+i*10,342,4,2,'#d6bc91')});
+  const voices=[];
   for(let i=0;i<s.npcs.length;i++){
    const actor=s.npcs[i];if(!inView(actor.x-30,actor.y-48,64,59)||hide.has(actor.room))continue;
    const n=position(actor,2+i*2);overlay(n.y,c=>drawResident(c,n,game,t));
+   const said=voice(actor,s);if(said)voices.push({n,said,until:actor.reaction.until,d:Math.hypot(n.x-p.x,n.y-p.y)});
   }
   for(const [zone,f] of Object.entries(s.foundations)){
    const [x,y]=worldPoint(zone,665,422);if(!inView(x-35,y-25,76,45))continue;
@@ -174,16 +201,31 @@ export class Renderer{
   }
   const h=s.life.horse;
   if(!s.life.mounted&&!hide.has(h.room)&&inView(h.x-24,h.y-35,55,43))overlay(h.y,c=>horse(c,h.x,h.y,h.face,false,t));
+  if(!water(p.x,p.y))overlay(p.y-.01,c=>rosette(c,p.x,p.y,t));
   overlay(p.y,c=>{
    const {x,y}=p,atSea=water(x,y);
-   if(atSea)boat(c,x,y,'#eed9ab');
+   if(atSea){boat(c,x,y,'#eed9ab');poly(c,[[x,y-46],[x+3,y-42],[x,y-38],[x-3,y-42]],'#f3d48a')}
    else{if(s.life.mounted)horse(c,x,y,p.face,p.moving,t);figure(c,x,y-(s.life.mounted?12:0),p.face,p.moving&&!s.life.mounted,t,'sultan',p.signalUntil>s.minutes?'signal':'',p.heading)}
-   const yy=y-(s.life.mounted?57:atSea?37:46);poly(c,[[x-3,yy-3],[x+3,yy-3],[x,yy]],'#fff1c5');
   });
   if(game.motion.length){const [x,y]=game.motion.at(-1);c.strokeStyle='#fff0c0';c.lineWidth=1;c.beginPath();c.ellipse(x,y,6,3,0,0,Math.PI*2);c.stroke()}
   for(const item of items.sort((a,b)=>a.depth-b.depth))item.draw(c);
+  // At most two voices, never the same words twice and never on top of each other.
+  const spoken=[];
+  for(const v of voices.sort((a,b)=>a.d-b.d)){
+   if(spoken.length>1||spoken.some(o=>o.said===v.said||(Math.abs(o.n.x-v.n.x)<60&&Math.abs(o.n.y-v.n.y)<16)))continue;
+   spoken.push(v);speech(c,v.n.x,v.n.y-46,v.said,Math.min(1,(v.until-s.minutes)/.35));
+  }
+  // Morning and evening light turn amber. After dark the torch-bearers' glow follows the sultan.
   const hour=s.minutes/60%24,shade=hour<5||hour>=20?.43:hour<7?(7-hour)*.15:Math.max(0,(hour-17)*.14);
-  if(shade){c.fillStyle='rgba(26,40,76,'+shade+')';c.fillRect(l,u,vw,vh)}
+  const warm=hour>=5&&hour<9?Math.max(0,1-Math.abs(hour-6.6)/2.4)*.12:hour>=15.5&&hour<20.5?Math.max(0,1-Math.abs(hour-18.4)/2.6)*.17:0;
+  if(warm){c.fillStyle='rgba(255,150,64,'+warm+')';c.fillRect(l,u,vw,vh)}
+  if(shade){
+   const cx=p.x,cy=p.y-18,dark=c.createRadialGradient(cx,cy,12,cx,cy,Math.max(vw,vh)*.6);
+   dark.addColorStop(0,'rgba(26,40,76,'+shade*.3+')');dark.addColorStop(.2,'rgba(26,40,76,'+shade*1.05+')');dark.addColorStop(1,'rgba(18,26,58,'+Math.min(.68,shade*1.55)+')');
+   c.fillStyle=dark;c.fillRect(l,u,vw,vh);
+   const glow=c.createRadialGradient(cx,cy,0,cx,cy,64);glow.addColorStop(0,'rgba(255,190,110,'+shade*.3+')');glow.addColorStop(1,'rgba(255,190,110,0)');
+   c.fillStyle=glow;c.fillRect(cx-64,cy-64,128,128);
+  }
   c.setTransform(1,0,0,1,0,0);
  }
 }

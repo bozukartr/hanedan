@@ -1,5 +1,5 @@
-import {worldPoint} from './geography.js?v=9';
-import {parcels} from './city.js?v=9';
+import {worldPoint} from './geography.js?v=10';
+import {parcels} from './city.js?v=10';
 export function constructionPost(id,i){
  const p=parcels[id];return [p.x-18+36*i,p.y+12];
 }

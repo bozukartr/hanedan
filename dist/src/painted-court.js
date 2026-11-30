@@ -1,4 +1,4 @@
-import {seed} from './art.js?v=9';
+import {seed} from './art.js?v=10';
 function shape(c,d,fill,stroke,width=1){
  const p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke(p)}
 }

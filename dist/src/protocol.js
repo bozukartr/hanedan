@@ -1,6 +1,6 @@
-import {canStand,water,locationAt} from './geography.js?v=9';
-import {clear} from './world-route.js?v=9';
-import {travel} from './navigation.js?v=9';
+import {canStand,water,locationAt} from './geography.js?v=10';
+import {clear} from './world-route.js?v=10';
+import {travel} from './navigation.js?v=10';
 
 export const household=()=>({formation:'close',reports:[]});
 export const attendants=s=>s.npcs.filter(n=>n.duty==='escort');

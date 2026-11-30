@@ -1,5 +1,5 @@
-import {addCity} from './city.js?v=9';
-import {premises} from './premises.js?v=9';
+import {addCity} from './city.js?v=10';
+import {premises} from './premises.js?v=10';
 export const WIDTH=800, HEIGHT=480;
 export const rooms={
  court:{name:'Divan Meydanı',type:'court',bounds:[8,164,1590,907],
@@ -35,3 +35,17 @@ export const orders=[
 ];
 export const clockText=min=>[Math.floor(min/60)%24,Math.floor(min)%60].map(x=>String(x).padStart(2,'0')).join('.');
 export const dateText=min=>new Intl.DateTimeFormat('tr-TR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(Date.UTC(1520,8,30+Math.floor(min/1440))));
+// Süleyman’s accession fell on 17 Şevval 926. The tabular Hijri calendar counts on from that day.
+const hijriMonths=['Muharrem','Safer','Rebîülevvel','Rebîülâhir','Cemâziyelevvel','Cemâziyelâhir','Receb','Şâban','Ramazan','Şevval','Zilkade','Zilhicce'];
+const hijriDay=(y,m,d)=>(y-1)*354+Math.floor((3+11*y)/30)+29*(m-1)+Math.floor(m/2)+d;
+export function hijriText(min){
+ const n=hijriDay(926,10,17)+Math.floor(min/1440);
+ let y=Math.floor(n*30/10631)+1;while(hijriDay(y+1,1,1)<=n)y++;while(hijriDay(y,1,1)>n)y--;
+ let m=1;while(m<12&&hijriDay(y,m+1,1)<=n)m++;
+ return (n-hijriDay(y,m,1)+1)+' '+hijriMonths[m-1]+' '+y;
+}
+// Hours are named after the prayer times that ordered the palace day.
+export const vakitText=min=>{
+ const h=min/60%24;
+ return h<4.5?'Gece':h<6.5?'Seher vakti':h<11.5?'Kuşluk vakti':h<15?'Öğle vakti':h<18?'İkindi vakti':h<19.5?'Akşam vakti':'Yatsı vakti';
+};

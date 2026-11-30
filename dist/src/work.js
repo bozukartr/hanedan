@@ -1,5 +1,5 @@
-import {worldPoint} from './geography.js?v=9';
-import {institutions} from './institutions.js?v=9';
+import {worldPoint} from './geography.js?v=10';
+import {institutions} from './institutions.js?v=10';
 // Each shift lists its inputs, outputs and duration in game minutes.
 export const trades = {
  porter: ['Gemiden zahire boşaltıyor', 15, {}, {grain:3}],

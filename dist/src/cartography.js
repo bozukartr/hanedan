@@ -1,6 +1,6 @@
-import {bounds,buildings,gardens,cottages,walls,groves,monuments,isOpen,landmark} from './geography.js?v=9';
-import {baseMap} from './terrain.js?v=9';
-import {parcels} from './city.js?v=9';
+import {bounds,buildings,gardens,cottages,walls,groves,monuments,isOpen,landmark} from './geography.js?v=10';
+import {baseMap} from './terrain.js?v=10';
+import {parcels} from './city.js?v=10';
 export const chartNames=[['eyup','Eyüp'],['kasimpasa','Kasımpaşa'],['besiktas','Beşiktaş'],['court','Topkapı Sarayı'],['tahtakale','Tahtakale'],['galata','Galata'],['bogaz','Boğaziçi'],['uskudar','Üsküdar'],['strait','Boğaz']];
 export function chart(c,game,cx,cy,scale,overview=false){
  const w=c.canvas.width,h=c.canvas.height,s=game.s;

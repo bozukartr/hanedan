@@ -1,4 +1,4 @@
-import {rect,poly,arch,stone,oval,star,building} from './art.js?v=9';
+import {rect,poly,arch,stone,oval,star,building} from './art.js?v=10';
 
 // Each silhouette belongs to a particular court building. The entrance is at its actual walking threshold.
 export function kitchens(c,b,r){

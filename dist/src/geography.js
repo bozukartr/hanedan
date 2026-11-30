@@ -1,7 +1,7 @@
-import {rooms} from './data.js?v=9';
-import {stalls} from './district.js?v=9';
-import {premises} from './premises.js?v=9';
-import {venues,parcels,coffeeOpen} from './city.js?v=9';
+import {rooms} from './data.js?v=10';
+import {stalls} from './district.js?v=10';
+import {premises} from './premises.js?v=10';
+import {venues,parcels,coffeeOpen} from './city.js?v=10';
 
 export const bounds=[-4100,-4170,4010,1770];
 const zones={

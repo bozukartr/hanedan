@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Palace,restore} from '../dist/src/simulation.js?v=9';
-import {kitchens,endow} from '../dist/src/foundations.js?v=9';
-import {Steering} from '../dist/src/motion.js?v=9';
+import {Palace,restore} from '../dist/src/simulation.js?v=10';
+import {kitchens,endow} from '../dist/src/foundations.js?v=10';
+import {Steering} from '../dist/src/motion.js?v=10';
 
 test('Vakıf tahsisatı, taşıma, kayıt ve aynı gün ikinci hizmet sınırı',()=>{
  let game=new Palace();

@@ -1,22 +1,22 @@
-import {figure} from './illustration.js?v=9';
-import {endow,kitchens,foundationStatus} from './foundations.js?v=9';
-import {Steering} from './motion.js?v=9';
-import {portrait} from './art.js?v=9';
-import {attendants,callGuard,dismissGuard} from './protocol.js?v=9';
-import {worldPoint,landmark,buildingAt,isOpen,locationAt} from './geography.js?v=9';
-import {commission} from './estate.js?v=9';
-import {parcels} from './city.js?v=9';
-import {movementStick} from './touch.js?v=9';
-import {departments,personnel} from './roster.js?v=9';
-import {goods,trades,workStatus} from './work.js?v=9';
-import {districts,mandates,officers,eligible,issue,revoke,summary,petition} from './council.js?v=9';
-import {rooms,clockText,dateText} from './data.js?v=9';
-import {Palace} from './simulation.js?v=9';
-import {Renderer} from './render.js?v=9';
-import {targets,usePlace,dismount,consume} from './life.js?v=9';
-import {districtName} from './district.js?v=9';
-import {chart,overview} from './cartography.js?v=9';
-import {icons} from './icons.js?v=9';
+import {figure} from './illustration.js?v=10';
+import {endow,kitchens,foundationStatus} from './foundations.js?v=10';
+import {Steering} from './motion.js?v=10';
+import {portrait} from './art.js?v=10';
+import {attendants,callGuard,dismissGuard} from './protocol.js?v=10';
+import {worldPoint,landmark,buildingAt,isOpen,locationAt} from './geography.js?v=10';
+import {commission} from './estate.js?v=10';
+import {parcels} from './city.js?v=10';
+import {movementStick} from './touch.js?v=10';
+import {departments,personnel} from './roster.js?v=10';
+import {goods,trades,workStatus} from './work.js?v=10';
+import {districts,mandates,officers,eligible,issue,revoke,summary,petition} from './council.js?v=10';
+import {rooms,clockText,dateText,hijriText,vakitText} from './data.js?v=10';
+import {Palace} from './simulation.js?v=10';
+import {Renderer} from './render.js?v=10';
+import {targets,usePlace,dismount,consume} from './life.js?v=10';
+import {districtName} from './district.js?v=10';
+import {chart,overview} from './cartography.js?v=10';
+import {icons} from './icons.js?v=10';
 const $=id=>document.getElementById(id),world=$('world'),dialog=$('dialog'),body=$('modalbody');
 let storage;try{storage=window.localStorage}catch{}
 const game=Palace.load(storage),s=game.s,renderer=new Renderer(world),keys=new Set();
@@ -28,11 +28,18 @@ function capture(){
 }
 capture();
 const stick=movementStick($('stick'));
-let view='',t=0,last=performance.now(),uiTime=0,saveTime=0,msgUntil=0,storageOK=true,soundContext;
+let ceremony=true,view='',t=0,last=performance.now(),uiTime=0,saveTime=0,msgUntil=0,storageOK=true,soundContext;
 const el=(tag,txt)=>{const a=document.createElement(tag);a.textContent=txt;return a};
 function save(){try{game.save(storage);storageOK=true}catch{storageOK=false}}
 function toast(text){$('message').textContent=text;$('message').style.display='block';msgUntil=performance.now()+3600}
-function beep(hz=370){if(!s.sound)return;try{soundContext??=new AudioContext();soundContext.resume().catch(()=>{});let o=soundContext.createOscillator(),g=soundContext.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.045,soundContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,soundContext.currentTime+.14);o.connect(g).connect(soundContext.destination);o.start();o.stop(soundContext.currentTime+.15)}catch{}}
+// A small brass bell: the fundamental and an inharmonic overtone decay at different rates.
+function beep(hz=370){if(!s.sound)return;try{soundContext??=new AudioContext();soundContext.resume().catch(()=>{});const now=soundContext.currentTime;
+ for(const [ratio,level,decay] of [[1,.05,.5],[2.76,.018,.22],[5.4,.006,.1]]){const o=soundContext.createOscillator(),g=soundContext.createGain();o.type='sine';o.frequency.value=hz*ratio;g.gain.setValueAtTime(level,now);g.gain.exponentialRampToValueAtTime(.0005,now+decay);o.connect(g).connect(soundContext.destination);o.start(now);o.stop(now+decay+.02)}
+}catch{}}
+// Two kettledrum strokes from the palace band greet the sultan's first step out.
+function drum(){if(!s.sound)return;try{soundContext??=new AudioContext();soundContext.resume().catch(()=>{});const now=soundContext.currentTime;
+ for(const [at,hz] of [[0,92],[.34,74]]){const o=soundContext.createOscillator(),g=soundContext.createGain();o.type='triangle';o.frequency.setValueAtTime(hz*1.6,now+at);o.frequency.exponentialRampToValueAtTime(hz,now+at+.12);g.gain.setValueAtTime(.0001,now+at);g.gain.exponentialRampToValueAtTime(.16,now+at+.01);g.gain.exponentialRampToValueAtTime(.0005,now+at+.7);o.connect(g).connect(soundContext.destination);o.start(now+at);o.stop(now+at+.75)}
+}catch{}}
 function toggleSound(){s.sound=!s.sound;beep();save();menu()}
 function button(title,detail,action,disabled=false){const b=el('button','');b.append(el('strong',title));if(detail)b.append(el('small',detail));b.disabled=disabled;b.onclick=()=>{beep();action()};body.append(b);return b}
 function modal(id,cap,title){
@@ -236,7 +243,9 @@ function wheel(){
 }
 function menu(){
  modal('menu','HANEDAN','Oyun duraklatıldı');
- body.append(el('p','İtibar '+s.esteem+' · Huzur '+s.peace+' · '+(storageOK?'Otomatik kayıt açık':'Kayıt kapalı')));
+ const stats=el('div','');stats.className='stats';
+ for(const [label,value] of [['Hazine',s.gold.toLocaleString('tr-TR')],['İtibar',s.esteem],['Huzur',s.peace]]){const tile=el('div','');tile.append(el('b',String(value)),el('span',label));stats.append(tile)}
+ body.append(stats,el('p',hijriText(s.minutes)+' · '+dateText(s.minutes)+' · '+vakitText(s.minutes)+' · '+(storageOK?'Otomatik kayıt açık':'Kayıt kapalı')));
  button('Oyuna dön','Esc',close);button('Teşkilat','T',census);button('Hükümlerin seyri','Padişaha sunulan arzlar',reports);button('Vekayinâme','J',codex);button('Heybe','I',bag);button('Saray erkânı','Bu bölgedeki görevliler',()=>{
  modal('people','SARAY','Bölgedeki görevliler');
  const present=s.npcs.filter(n=>n.room===s.player.room);if(!present.length)body.append(el('p','Burada görevli yok.'));
@@ -275,12 +284,39 @@ function walkToNPC(n){
  if(Math.hypot(n.x-s.player.x,n.y-s.player.y)<=34){talk(n);return}
  navigateTo(n.x,n.y,{kind:'npc',item:n})
 }
+// The dial shows the sun or the crescent over a palace skyline.
+let skyDrawn=-1;
+function drawSky(){
+ const slot=Math.floor(s.minutes/5);if(slot===skyDrawn)return;skyDrawn=slot;
+ const c=$('sky').getContext('2d'),h=s.minutes/60%24,day=h>=6.5&&h<19,dusk=!day&&(h>=5&&h<6.5||h>=19&&h<20.5);
+ c.clearRect(0,0,72,72);c.save();c.beginPath();c.arc(36,36,36,0,Math.PI*2);c.clip();
+ const g=c.createLinearGradient(0,0,0,72);
+ for(const [at,col] of day?[[0,'#78adc0'],[1,'#f4e0b2']]:dusk?[[0,'#373a6c'],[1,'#ea9a5f']]:[[0,'#0e1a31'],[1,'#27345a']])g.addColorStop(at,col);
+ c.fillStyle=g;c.fillRect(0,0,72,72);
+ if(h>=5.5&&h<20){
+  const a=Math.PI*(1-(h-5.5)/14.5),x=36+Math.cos(a)*25,y=54-Math.sin(a)*34,sun=c.createRadialGradient(x,y,1,x,y,12);
+  sun.addColorStop(0,'#fff6d0');sun.addColorStop(.45,'#f6cf6c');sun.addColorStop(1,'#f6cf6c00');c.fillStyle=sun;c.fillRect(x-12,y-12,24,24);
+ }else{
+  const a=Math.PI*(1-((h+4)%24)/9.5),x=36+Math.cos(a)*24,y=50-Math.sin(a)*26;
+  c.fillStyle='#f6e7bd';c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();c.fillStyle='#16233f';c.beginPath();c.arc(x+3.6,y-2,7,0,Math.PI*2);c.fill();
+  c.fillStyle='#f6e7bd';for(const [sx,sy] of [[18,20],[52,16],[44,30]])c.fillRect(sx,sy,1.6,1.6);
+ }
+ c.fillStyle='#3a1215';c.beginPath();c.moveTo(0,72);c.lineTo(0,58);c.lineTo(24,58);c.arc(36,58,12,Math.PI,0);c.lineTo(72,58);c.lineTo(72,72);c.fill();
+ for(const x of [16,55]){c.fillRect(x,38,3.4,22);c.beginPath();c.moveTo(x-.6,38);c.lineTo(x+1.7,29);c.lineTo(x+4,38);c.fill()}
+ c.fillRect(35.2,42,1.6,5);c.restore();
+}
+// A large inscription announces each district the first time the sultan settles in it.
+let shownArea='',pendingArea='',pendingSince=0;
+function herald(cap,name){const h=$('herald');h.firstChild.textContent=cap;h.lastChild.textContent=name;h.classList.remove('show');void h.offsetWidth;h.classList.add('show');shownArea=name}
 function refresh(){
  const p=s.player,l=s.life;
- $('territory').textContent=(['court','kitchen','council','arz','has','enderun','garden','icHazine'].includes(p.room)&&p.x<815?'Topkapı Sarayı':p.room==='strait'?'Boğaziçi':'İstanbul').toLocaleUpperCase('tr');
- $('area').textContent=p.room==='court'?districtName(p.x,p.y):rooms[p.room].name;
- $('day').textContent=dateText(s.minutes);$('time').textContent=clockText(s.minutes);
+ const territory=(['court','kitchen','council','arz','has','enderun','garden','icHazine'].includes(p.room)&&p.x<815?'Topkapı Sarayı':p.room==='strait'?'Boğaziçi':'İstanbul').toLocaleUpperCase('tr');
+ const area=p.room==='court'?districtName(p.x,p.y):rooms[p.room].name;
+ $('territory').textContent=territory;$('area').textContent=area;
+ if(!ceremony&&area!==shownArea){if(area!==pendingArea){pendingArea=area;pendingSince=performance.now()}else if(performance.now()-pendingSince>900)herald(territory,area)}
+ $('vakit').textContent=vakitText(s.minutes);$('hijri').textContent=hijriText(s.minutes);$('miladi').textContent=' · '+dateText(s.minutes);$('time').textContent=clockText(s.minutes);drawSky();
  $('gold').textContent=s.gold.toLocaleString('tr-TR')+' akçe';
+ $('esteem').textContent=s.esteem;$('esteemBar').style.width=s.esteem+'%';$('peace').textContent=s.peace;$('peaceBar').style.width=s.peace+'%';
  $('stamina').value=l.stamina;$('thirst').value=l.thirst;$('ride').hidden=!l.mounted;
  const unread=s.household.reports.filter(r=>r.stage==='delivered'&&!r.read).length;
  const courier=s.household.reports.find(r=>r.stage!=='delivered'),job=s.office.jobs[0];
@@ -301,7 +337,7 @@ world.addEventListener('pointerdown',e=>{world.focus({preventScroll:true});
  const n=s.npcs.find(n=>(!buildingAt(n.x,n.y,s)||n.room===s.player.room)&&Math.abs(n.x-x)<11&&y>=n.y-36&&y<n.y+5);if(n){walkToNPC(n);return}
  navigateTo(x,y)
 });
-window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||ceremony)return;const k=e.key.toLowerCase();
  if(dialog.open){if(view==='wheel'){const fn={m:atlas,f:decrees,v:foundations,g:retinue,t:census,i:bag,j:codex,tab:close}[k];if(fn){e.preventDefault();fn()}}return}
  if(k==='tab'&&document.activeElement!==world)return;
  if((k===' '||k==='enter')&&e.target.closest?.('button'))return;
@@ -310,7 +346,7 @@ window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;c
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();stick.reset()});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{keys.clear();stick.reset();steering.reset();last=performance.now();if(document.hidden)save()});
 function frame(now){
  const dt=Math.min(.25,Math.max(0,(now-last)/1000));last=now;
- if(!dialog.open&&!document.hidden){t+=dt;remainder+=dt;
+ if(!dialog.open&&!ceremony&&!document.hidden){t+=dt;remainder+=dt;
  const on=(...input)=>input.some(k=>keys.has(k))?1:0;
  while(remainder>=step){
   capture();
@@ -323,4 +359,15 @@ function frame(now){
  }
  if(!dialog.open||!renderer.viewWidth)renderer.render(game,t,dt,remainder/step,previous);if(now>uiTime){refresh();uiTime=now+230}if(now>msgUntil)$('message').style.display='none';if(now>saveTime){save();saveTime=now+5000}requestAnimationFrame(frame);
 }
-icons();refresh();requestAnimationFrame(frame);
+function accession(){
+ const returning=s.minutes>490;
+ $('accdate').textContent=(hijriText(s.minutes)+' · '+dateText(s.minutes)).toLocaleUpperCase('tr');
+ $('acctitle').textContent=returning?'Hoş geldiniz, hünkârım':'Cülûs-ı Hümâyun';
+ $('acctext').textContent=returning?'Saltanatın sürüyor. Hazinede '+s.gold.toLocaleString('tr-TR')+' akçe var. İtibarın '+s.esteem+', şehrin huzuru '+s.peace+'. Saray halkı buyruğunu bekliyor.'
+  :'Yavuz Sultan Selim Han’ın vefatının ardından Sultan Süleyman bu sabah Topkapı Sarayı’nda tahta çıktı. Vezirler, ağalar ve saray halkı biat etti. Devletin dizgini artık senin elinde.';
+ $('begin').textContent=returning?'Saltanata devam et':'Saltanata başla';
+ $('begin').onclick=()=>{ceremony=false;$('accession').classList.add('gone');last=performance.now();drum();world.focus({preventScroll:true});
+  herald($('territory').textContent,$('area').textContent)};
+ $('begin').focus({preventScroll:true});
+}
+icons();refresh();accession();requestAnimationFrame(frame);

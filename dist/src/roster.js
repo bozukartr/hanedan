@@ -1,7 +1,7 @@
-import {identity} from './temperament.js?v=9';
-import {itinerary,handoff} from './daylife.js?v=9';
-import {institutions} from './institutions.js?v=9';
-import {cast as founders} from './data.js?v=9';
+import {identity} from './temperament.js?v=10';
+import {itinerary,handoff} from './daylife.js?v=10';
+import {institutions} from './institutions.js?v=10';
+import {cast as founders} from './data.js?v=10';
 
 const names='Ahmed Hasan Hüseyin İbrahim Mustafa Yusuf Yakub İshak Selim Mahmud Musa Davud Fatma Emine Ayşe Hatice Zeynep Meryem Ali Ömer Hamza Halil İlyas Osman'.split(' ');
 const origins='Edirneli Bursalı Üsküdarlı İznikli Tireli Amasyalı Bolulu Konyalı Tokatlı Sofyalı Gelibolulu Sinoplu'.split(' ');
