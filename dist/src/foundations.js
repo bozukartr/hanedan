@@ -1,5 +1,5 @@
-import {worldPoint} from './geography.js?v=9';
-import {rooms} from './data.js?v=9';
+import {worldPoint} from './geography.js?v=10';
+import {rooms} from './data.js?v=10';
 
 export const kitchens={eyup:'eyupImaret',kasimpasa:'kalafat',besiktas:'kayikhane'};
 const installment=120, grant=360;

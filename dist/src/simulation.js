@@ -1,17 +1,17 @@
-import {advanceFoundations} from './foundations.js?v=9';
-import {manageTraffic} from './foot-traffic.js?v=9';
-import {household,attendants,encounter,followFormation,carryReport,dispatchReports} from './protocol.js?v=9';
-import {parcels} from './city.js?v=9';
-import {tickEstate,constructionPost} from './estate.js?v=9';
-import {worldPoint,canStand,locationAt,water,settle} from './geography.js?v=9';
-import {worldRoute,mapRevision,clear} from './world-route.js?v=9';
-import {routineSite,period,jobTravel} from './daylife.js?v=9';
-import {newStores,occupation,shift,workshop} from './work.js?v=9';
-import {treasuryOffice,tickOrders} from './council.js?v=9';
-import {people as cast,personnel} from './roster.js?v=9';
-import {rooms,orders} from './data.js?v=9';
-import {travel} from './navigation.js?v=9';
-import {initialLife, targets, moveSpeed, updateNeeds, dismount} from './life.js?v=9';
+import {advanceFoundations} from './foundations.js?v=10';
+import {manageTraffic} from './foot-traffic.js?v=10';
+import {household,attendants,encounter,followFormation,carryReport,dispatchReports} from './protocol.js?v=10';
+import {parcels} from './city.js?v=10';
+import {tickEstate,constructionPost} from './estate.js?v=10';
+import {worldPoint,canStand,locationAt,water,settle} from './geography.js?v=10';
+import {worldRoute,mapRevision,clear} from './world-route.js?v=10';
+import {routineSite,period,jobTravel} from './daylife.js?v=10';
+import {newStores,occupation,shift,workshop} from './work.js?v=10';
+import {treasuryOffice,tickOrders} from './council.js?v=10';
+import {people as cast,personnel} from './roster.js?v=10';
+import {rooms,orders} from './data.js?v=10';
+import {travel} from './navigation.js?v=10';
+import {initialLife, targets, moveSpeed, updateNeeds, dismount} from './life.js?v=10';
 const SAVE='hanedan.saray.v1';
 export function fresh(){
  return {version:2,foundations:{},household:household(),estate:{},priority:{},stores:newStores(),office:treasuryOffice(),life:initialLife(),minutes:480,player:{room:'court',x:391,y:220,face:1},gold:12400,esteem:72,peace:81,

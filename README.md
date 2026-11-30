@@ -2,6 +2,12 @@
 
 30 Eylül 1520 sabahı Topkapı Sarayı’nda Sultan Süleyman’ı yönet. Saray, Tahtakale, Galata, Boğaz ve Üsküdar tek bir Canvas dünyasını paylaşır. Kubbealtı’ndan yürüyerek çıkabilir, yol boyunca çarşıya uğrayabilir ve kıyıdan kayıkla karşıya geçebilirsin. Saray düzeni ve kişilerin günlük işleri oyun için yorumlanmıştır.
 
+## Saltanat arayüzü
+
+Oyun cülûs kartıyla açılır. Kart, tarihi Hicri ve Miladi olarak gösterir. Kayıtlı bir oyunda hazinenin, itibarın ve huzurun özetini verir. Sol üstteki künyede Sultan Süleyman’ın tuğrası, bulunduğun yer, İtibar ve Huzur göstergeleri yer alır. Sağ üstte vakit kadranı güneşi veya hilali gösterir. Altında Seher, Kuşluk, Öğle, İkindi, Akşam ve Yatsı vakitleri ile Hicri tarih ve Hazine bulunur. Yeni bir semte veya binaya girince adı ekranın ortasında kitabe gibi belirir.
+
+Padişah, kürk yakalı ve çintemani desenli kaftanı, sorguçlu büyük sarığı ve ayağının altında dönen altın gülbezekle kalabalıktan ayrılır. Önünde eğilen saray halkı “Hünkârım!”, “Padişahım çok yaşa!” gibi sözlerle selam verir. Alay nizamında muhafızlar alkış tutar. Sabah ve akşam ışık kehribar rengine döner. Gece meşale ışığı padişahın çevresini aydınlatır. Pencereler ferman ve defter sayfası gibi tasarlanmıştır. Ses açıkken düğmeler zil sesi çıkarır. Saltanata başlarken nevbet davulu çalar.
+
 ## Yerelde oyna
 
 Proje kökünde `python3 -m http.server 8080 --directory dist` çalıştır, ardından tarayıcıda `http://localhost:8080` aç. Python 3 yeterlidir. Oyun ES modüllerini HTTP üzerinden yükler. Paket kurulumu gerekmez.

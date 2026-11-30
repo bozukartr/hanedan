@@ -1,4 +1,4 @@
-import {paintGesture} from './gestures.js?v=9';
+import {paintGesture} from './gestures.js?v=10';
 // Raster primitives and seeded ornament. Everything is drawn at world-pixel resolution.
 export function seed(n){return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
 export function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}

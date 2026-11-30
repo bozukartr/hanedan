@@ -3,24 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#142722"><title>HANEDAN · İstanbul, 1520</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=9">
+<meta name="theme-color" content="#3a1518"><title>HANEDAN · İstanbul, 1520</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=10">
 </head>
-<body><main id="scene" aria-label="HANEDAN">
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tughra-mark" viewBox="0 0 100 80">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M50 60V8M58 60V5M66 60V9" stroke-width="3.6"/>
+ <path d="M50 24c7-7 14 4 22-2s13 1 20-5M58 17c7-7 13 4 21-2s12 1 18-4M66 31c6-5 11 3 18-1s9 0 13-3" stroke-width="1.5"/>
+ <path d="M56 66C32 71 4 64 4 47 4 31 31 26 46 37 60 47 80 46 98 33" stroke-width="3.2"/>
+ <path d="M56 63C40 65 18 61 18 50 18 41 31 38 41 45 54 54 76 53 95 43" stroke-width="2.2"/>
+ <path d="M42 72q5-5 10 0t10 0 10 0M50 78q4-3 8 0" stroke-width="1.8"/>
+</g>
+<g fill="currentColor" stroke="none"><circle cx="76" cy="70" r="1.4"/><circle cx="38" cy="70" r="1.2"/><circle cx="72" cy="77" r="1.1"/><path d="M98 33l2-4-3 1z"/></g>
+</symbol></svg><main id="scene" aria-label="HANEDAN">
 <canvas id="world" aria-label="İstanbul. Yürümek için zemine dokun veya yön tuşlarını kullan." tabindex="0"></canvas>
 <div class="shade"></div>
 <header class="hud-head">
- <div class="location"><span class="loc-ornament" aria-hidden="true">✥</span><div><small id="territory">TOPKAPI SARAYI</small><h1 id="area">Divan Meydanı</h1></div></div>
- <div class="chronos"><time id="time"></time><span id="day"></span></div>
- <div class="purse"><i data-icon="coins"></i><strong id="gold" aria-label="Hazine"></strong></div><button class="iconbtn" id="menu" aria-label="Oyun menüsü" title="Oyun menüsü"><i data-icon="pause"></i></button>
+ <div class="sovereign">
+  <div class="tughra" role="img" aria-label="Sultan Süleyman Han’ın tuğrası" title="Sultan Süleyman Han"><svg viewBox="0 0 100 80"><use href="#tughra-mark"/></svg></div>
+  <div class="plate">
+   <div class="location"><small id="territory">TOPKAPI SARAYI</small><h1 id="area">Divan Meydanı</h1></div>
+   <div class="standing">
+    <span class="gauge esteem" title="İtibar: halkın ve devlet erkânının padişaha bağlılığı"><b>İtibar</b><span class="bar"><i id="esteemBar"></i></span><em id="esteem"></em></span>
+    <span class="gauge peace" title="Huzur: şehirde asayiş ve memnuniyet"><b>Huzur</b><span class="bar"><i id="peaceBar"></i></span><em id="peace"></em></span>
+   </div>
+  </div>
+ </div>
+ <div class="chronos"><canvas id="sky" width="72" height="72" aria-hidden="true"></canvas><div><span id="vakit"></span><time id="time"></time><span id="day"><span id="hijri"></span><span id="miladi"></span></span></div></div>
+ <div class="purse" title="Hazine-i Âmire"><small>HAZİNE</small><span><i data-icon="coins"></i><strong id="gold" aria-label="Hazine"></strong></span></div>
+ <button class="iconbtn" id="menu" aria-label="Oyun menüsü" title="Oyun menüsü"><i data-icon="pause"></i></button>
 </header>
+<div id="herald" aria-hidden="true"><small></small><strong></strong></div>
 <div class="instruments">
  <button id="mapkey" class="radar" aria-label="İstanbul haritasını aç"><canvas id="radar" width="150" height="150"></canvas><span class="north">K</span></button>
  <div class="vitals"><label title="Dayanıklılık"><i data-icon="leaf"></i><meter aria-label="Dayanıklılık" id="stamina" min="0" max="100"></meter></label><label title="Su"><i data-icon="water"></i><meter aria-label="Su" id="thirst" min="0" max="100"></meter></label></div>
 </div>
 <div id="stick" aria-label="Hareket çubuğu"><span></span></div>
 <nav class="dock" aria-label="Padişah yetkileri">
- <button id="seal" aria-label="Buyruk çarkını aç" title="Buyruk çarkı (Tab)"><i data-icon="seal"></i><span>Buyruk</span><b class="count" id="count" hidden></b></button>
+ <button id="seal" aria-label="Buyruk çarkını aç" title="Buyruk çarkı (Tab)"><svg viewBox="0 0 100 80" aria-hidden="true"><use href="#tughra-mark"/></svg><span>Buyruk</span><b class="count" id="count" hidden></b></button>
 </nav>
 <button id="dispatch" hidden><i data-icon="scroll"></i><span id="dispatchText"></span></button>
 <div class="context"><button id="ride" hidden>Attan in <kbd>R</kbd></button><button id="interact" hidden><i data-icon="hand"></i><span id="prompt">Etkileş</span><kbd>E</kbd></button></div>
@@ -28,4 +48,15 @@
 <dialog id="dialog" aria-labelledby="modaltitle"><header class="panel-head"><div><small id="modalcap"></small><h2 id="modaltitle"></h2></div><button id="close" class="iconbtn" aria-label="Kapat">×</button></header>
 <nav id="panelnav" aria-label="Oyun bölümleri"><button data-view="orders">Hüküm</button><button data-view="census">Teşkilat</button><button data-view="map">Harita</button><button data-view="log">Defter</button><button data-view="bag">Heybe</button></nav>
 <div id="modalbody"></div></dialog>
-</main><script type="module" src="./src/main.js?v=9"></script></body></html>
+<section id="accession" role="dialog" aria-modal="true" aria-labelledby="acctitle">
+ <div class="acc-card">
+  <svg class="acc-tughra" viewBox="0 0 100 80" aria-hidden="true"><use href="#tughra-mark"/></svg>
+  <small id="accdate"></small>
+  <h2 id="acctitle">Cülûs-ı Hümâyun</h2>
+  <p id="acctext"></p>
+  <p class="acc-hint">Sarayda dolaş, Divan’da hüküm ver, maiyetini topla, halka ihsanda bulun.</p>
+  <button id="begin" class="acc-begin">Saltanata başla</button>
+  <span class="acc-keys">Buyruk çarkı <kbd>Tab</kbd> · Hüküm <kbd>F</kbd> · Maiyet <kbd>G</kbd> · Harita <kbd>M</kbd></span>
+ </div>
+</section>
+</main><script type="module" src="./src/main.js?v=10"></script></body></html>
