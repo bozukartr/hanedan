@@ -1,13 +1,15 @@
-import {figure,groveTree as tree,poolArt as fountain} from './illustration.js?v=10';
-import {pavilion,flowerGarden as bed,carpet,boatShed} from './painted-court.js?v=10';
-import {FollowCamera} from './motion.js?v=10';
-import {gateWing,standard,bakehouseSmoke,innerGate} from './palace-art.js?v=10';
-import {gesture} from './gestures.js?v=10';
-import {seed,rect,poly,oval,star,arch,stone,building} from './art.js?v=10';
-import {house,stand,horse,carriedSack} from './istanbul-art.js?v=10';
-import {bounds,buildings,gardens,cottages,gardenPool,pool,gates,walls,water,shores,isOpen,cityStalls,monuments,groves,locationAt,worldPoint} from './geography.js?v=10';
-import {tileSize,terrainTile} from './terrain.js?v=10';
-import {parcels} from './city.js?v=10';
+import {figure,groveTree as tree,poolArt as fountain} from './illustration.js?v=11';
+import {pavilion,flowerGarden as bed,carpet,boatShed} from './painted-court.js?v=11';
+import {FollowCamera} from './motion.js?v=11';
+import {gateWing,standard,bakehouseSmoke,innerGate} from './palace-art.js?v=11';
+import {gesture} from './gestures.js?v=11';
+import {seed,rect,poly,oval,star,arch,stone,building} from './art.js?v=11';
+import {house,stand,horse,carriedSack} from './istanbul-art.js?v=11';
+import {bounds,buildings,gardens,cottages,gardenPool,pool,gates,walls,water,shores,isOpen,cityStalls,monuments,groves,locationAt,worldPoint} from './geography.js?v=11';
+import {tileSize,terrainTile} from './terrain.js?v=11';
+import {parcels} from './city.js?v=11';
+import {furnish,furnished,bathhouse,kiosk,range,sultanPose,company,arrow,Flock,clouds,nightLights} from './chambers.js?v=11';
+import {activities,spot} from './sultan.js?v=11';
 function boat(c,x,y,tint){
  poly(c,[[x-28,y],[x-19,y+8],[x+16,y+8],[x+32,y-2],[x+8,y+2]],'#604b33');rect(c,x,y-29,2,32,'#6d573b');
  poly(c,[[x-1,y-29],[x-2,y-2],[x-20,y-5]],tint);
@@ -71,13 +73,15 @@ function buildingSprite(b,inside=false){
    rect(c,x,y,w,h,'#9e8761');stone(c,x+3,y+3,w-6,h-6,r,['#d4c294','#cabc96','#dacba3','#cec19a']);
    rect(c,x+3,y+2,w-6,8,'#6c806c');for(let a=x+6;a<x+w-6;a+=9)star(c,a,y+6,3,'#d5bd88');
    const palace=['arz','has','council','mosqueLand'].includes(b.id);
+   if(furnished.has(b.id))furnish(c,b);else{
    rect(c,x+w*.18,y+h*.34,w*.64,h*.48,palace?'#a35845':'#aa8c66');
    c.strokeStyle='#d2aa73';c.strokeRect(x+w*.18+3,y+h*.34+3,w*.64-6,h*.48-6);
    if(palace){for(let a=-1;a<=1;a++)star(c,cx+a*w*.19,y+h*.56,h*.13,'#d2b579')}
-   else for(const a of [x+12,x+w-35]){rect(c,a,y+14,23,9,'#775d40');for(let i=0;i<3;i++)oval(c,a+4+i*7,y+14,3,2,b.id==='kitchen'?'#aa7846':'#c6ae7d')}
+   else for(const a of [x+12,x+w-35]){rect(c,a,y+14,23,9,'#775d40');for(let i=0;i<3;i++)oval(c,a+4+i*7,y+14,3,2,b.id==='kitchen'?'#aa7846':'#c6ae7d')}}
    for(const a of [x,x+w-4])rect(c,a,y,4,h,'#9c9475');
    rect(c,x,front-3,w/2-18,3,'#b8a580');rect(c,cx+18,front-3,w/2-18,3,'#b8a580');
-   }else if(['council','kitchen','arz','eyupImaret','has','icHazine'].includes(b.id))pavilion(c,b);
+   }else if(b.id==='hamam')bathhouse(c,b);
+  else if(['council','kitchen','arz','eyupImaret','has','icHazine'].includes(b.id))pavilion(c,b);
   else if(b.id==='kalafat'||b.id==='kayikhane')boatShed(c,b);
   else if(b.id==='mosqueLand'){
    stone(c,x,y,w,h,r);building(c,x,front-60,w,Math.max(3,Math.floor(w/31)),b.id==='kitchen'?4:b.id==='council'?3:2,r);
@@ -124,6 +128,8 @@ function scenery(){
    }else{building(c,x,front-59,w,3,1,seed(61));rect(c,x+w,front-79,6,79,'#c5b796');poly(c,[[x+w-2,front-79],[x+w+3,front-107],[x+w+8,front-79]],'#5b7569')}
   },front));
  }
+ {const [kx,ky]=spot('kosk');result.push(sprite(kx-28,ky-60,56,62,c=>kiosk(c,kx,ky-6),ky-7))}
+ {const [ax,ay]=spot('nisan');result.push(sprite(ax-185,ay-40,195,46,c=>range(c,ax,ay,5),ay-4))}
  for(const [index,y] of [-1780,-1130,790,410].entries()){
   const side=index===3?1:0,x=shores(y)[side],start=x+(side?-77:-18);
   result.push(sprite(start-5,y-14,105,45,c=>{
@@ -143,10 +149,15 @@ export class Renderer{
  constructor(canvas){
   this.camera=new FollowCamera();this.c=canvas.getContext('2d');this.camX=this.camY=0;this.tiles=new Map();this.scenery=scenery();
   this.facades=new Map(buildings.map(b=>[b.id,[buildingSprite(b),buildingSprite(b,true)]]));
+  this.flock=new Flock([[430,335,8],[340,-300,6],[400,560,6],[960,430,5]]);
  }
  project(clientX,clientY){
   const canvas=this.c.canvas,box=canvas.getBoundingClientRect();
   return [this.camX+(clientX-box.left)*this.viewWidth/box.width,this.camY+(clientY-box.top)*this.viewHeight/box.height];
+ }
+ screen(x,y){
+  const box=this.c.canvas.getBoundingClientRect();
+  return [box.left+(x-this.camX)*box.width/this.viewWidth,box.top+(y-this.camY)*box.height/this.viewHeight];
  }
  render(game,t,dt,blend=1,previous){
   const s=game.s,c=this.c,canvas=c.canvas,ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight);
@@ -202,11 +213,17 @@ export class Renderer{
   const h=s.life.horse;
   if(!s.life.mounted&&!hide.has(h.room)&&inView(h.x-24,h.y-35,55,43))overlay(h.y,c=>horse(c,h.x,h.y,h.face,false,t));
   if(!water(p.x,p.y))overlay(p.y-.01,c=>rosette(c,p.x,p.y,t));
+  const job=s.sultan.queue[0]?.stage==='do'?s.sultan.queue[0]:null,act=job&&activities[job.act];
   overlay(p.y,c=>{
    const {x,y}=p,atSea=water(x,y);
    if(atSea){boat(c,x,y,'#eed9ab');poly(c,[[x,y-46],[x+3,y-42],[x,y-38],[x-3,y-42]],'#f3d48a')}
+   else if(act?.pose)sultanPose(c,x,y,act.pose,t,job.act==='archery'?-1:p.face||1);
    else{if(s.life.mounted)horse(c,x,y,p.face,p.moving,t);figure(c,x,y-(s.life.mounted?12:0),p.face,p.moving&&!s.life.mounted,t,'sultan',p.signalUntil>s.minutes?'signal':'',p.heading)}
   });
+  if(job)overlay(p.y+.5,c=>company(c,job.act,p.x,p.y,t));
+  if(job?.act==='archery'){const flight=(t*.55)%1,[ax,ay]=spot('nisan');overlay(ay+1,c=>arrow(c,[ax-10,ay-24],[ax-172,ay-24],flight))}
+  this.flock.update(dt,p.x,p.y);
+  for(const b of this.flock.birds)if(inView(b.x-6,b.y-34,12,40))overlay(b.y,c=>this.flock.drawBird(c,b,t));
   if(game.motion.length){const [x,y]=game.motion.at(-1);c.strokeStyle='#fff0c0';c.lineWidth=1;c.beginPath();c.ellipse(x,y,6,3,0,0,Math.PI*2);c.stroke()}
   for(const item of items.sort((a,b)=>a.depth-b.depth))item.draw(c);
   // At most two voices, never the same words twice and never on top of each other.
@@ -219,12 +236,17 @@ export class Renderer{
   const hour=s.minutes/60%24,shade=hour<5||hour>=20?.43:hour<7?(7-hour)*.15:Math.max(0,(hour-17)*.14);
   const warm=hour>=5&&hour<9?Math.max(0,1-Math.abs(hour-6.6)/2.4)*.12:hour>=15.5&&hour<20.5?Math.max(0,1-Math.abs(hour-18.4)/2.6)*.17:0;
   if(warm){c.fillStyle='rgba(255,150,64,'+warm+')';c.fillRect(l,u,vw,vh)}
+  clouds(c,t,l,u,vw,vh,hour>7.5&&hour<17.5?.07:0);
   if(shade){
    const cx=p.x,cy=p.y-18,dark=c.createRadialGradient(cx,cy,12,cx,cy,Math.max(vw,vh)*.6);
    dark.addColorStop(0,'rgba(26,40,76,'+shade*.3+')');dark.addColorStop(.2,'rgba(26,40,76,'+shade*1.05+')');dark.addColorStop(1,'rgba(18,26,58,'+Math.min(.68,shade*1.55)+')');
    c.fillStyle=dark;c.fillRect(l,u,vw,vh);
    const glow=c.createRadialGradient(cx,cy,0,cx,cy,64);glow.addColorStop(0,'rgba(255,190,110,'+shade*.3+')');glow.addColorStop(1,'rgba(255,190,110,0)');
    c.fillStyle=glow;c.fillRect(cx-64,cy-64,128,128);
+   const lamps=[];
+   for(const b of buildings)if(inView(b.x-20,b.y-60,b.w+40,b.h+80)&&isOpen(b.id,s))lamps.push([b.cx-b.w*.28,b.front-22,13],[b.cx+b.w*.28,b.front-22,13],[b.cx,b.front-6,18]);
+   for(const [x,y] of [[366,173],[436,173],[365,466],[435,466],[369,704],[431,704]])if(inView(x-20,y-40,40,60))lamps.push([x+1,y-30,20]);
+   nightLights(c,lamps,Math.min(1,shade/.43));
   }
   c.setTransform(1,0,0,1,0,0);
  }

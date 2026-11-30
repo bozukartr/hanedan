@@ -1,6 +1,6 @@
-import {bounds,shores,horn,roads,courtPaths} from './geography.js?v=10';
-import {romanPaving} from './palace-art.js?v=10';
-import {rect,poly,seed} from './art.js?v=10';
+import {bounds,shores,horn,roads,courtPaths} from './geography.js?v=11';
+import {romanPaving} from './palace-art.js?v=11';
+import {rect,poly,seed} from './art.js?v=11';
 
 export const tileSize=256;
 function trace(c,points){

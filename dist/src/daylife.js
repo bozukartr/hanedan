@@ -1,6 +1,6 @@
-import {leisure} from './temperament.js?v=10';
-import {coffeeOpen} from './city.js?v=10';
-import {walkable} from './navigation.js?v=10';
+import {leisure} from './temperament.js?v=11';
+import {coffeeOpen} from './city.js?v=11';
+import {walkable} from './navigation.js?v=11';
 
 const workplaces={
  divan:'council',hazine:'council',vakif:'guild',posta:'lodge',kapi:'barracks',ocak:'barracks',

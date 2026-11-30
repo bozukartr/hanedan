@@ -1,20 +1,22 @@
-import {advanceFoundations} from './foundations.js?v=10';
-import {manageTraffic} from './foot-traffic.js?v=10';
-import {household,attendants,encounter,followFormation,carryReport,dispatchReports} from './protocol.js?v=10';
-import {parcels} from './city.js?v=10';
-import {tickEstate,constructionPost} from './estate.js?v=10';
-import {worldPoint,canStand,locationAt,water,settle} from './geography.js?v=10';
-import {worldRoute,mapRevision,clear} from './world-route.js?v=10';
-import {routineSite,period,jobTravel} from './daylife.js?v=10';
-import {newStores,occupation,shift,workshop} from './work.js?v=10';
-import {treasuryOffice,tickOrders} from './council.js?v=10';
-import {people as cast,personnel} from './roster.js?v=10';
-import {rooms,orders} from './data.js?v=10';
-import {travel} from './navigation.js?v=10';
-import {initialLife, targets, moveSpeed, updateNeeds, dismount} from './life.js?v=10';
+import {advanceFoundations} from './foundations.js?v=11';
+import {manageTraffic} from './foot-traffic.js?v=11';
+import {household,attendants,encounter,followFormation,carryReport,dispatchReports} from './protocol.js?v=11';
+import {parcels} from './city.js?v=11';
+import {tickEstate,constructionPost} from './estate.js?v=11';
+import {worldPoint,canStand,locationAt,water,settle} from './geography.js?v=11';
+import {worldRoute,mapRevision,clear} from './world-route.js?v=11';
+import {routineSite,period,jobTravel} from './daylife.js?v=11';
+import {newStores,occupation,shift,workshop} from './work.js?v=11';
+import {treasuryOffice,tickOrders} from './council.js?v=11';
+import {people as cast,personnel} from './roster.js?v=11';
+import {rooms,orders} from './data.js?v=11';
+import {travel} from './navigation.js?v=11';
+import {initialLife, targets, moveSpeed, updateNeeds, dismount} from './life.js?v=11';
+import {initialSultan,mergeSultan,tickSultan,dailySultan,pace} from './sultan.js?v=11';
+import {initialArmy,mergeArmy,dailyArmy,income} from './army.js?v=11';
 const SAVE='hanedan.saray.v1';
 export function fresh(){
- return {version:2,foundations:{},household:household(),estate:{},priority:{},stores:newStores(),office:treasuryOffice(),life:initialLife(),minutes:480,player:{room:'court',x:391,y:220,face:1},gold:12400,esteem:72,peace:81,
+ return {version:2,foundations:{},household:household(),estate:{},priority:{},stores:newStores(),office:treasuryOffice(),life:initialLife(),minutes:480,player:{room:'court',x:391,y:220,face:1},gold:12400,esteem:72,peace:81,sultan:initialSultan(),army:initialArmy(),
  events:[{time:480,text:'Sultan Süleyman Divan Meydanı’na çıktı.'}],issued:{},lastGrant:-1,
  npcs:cast.map((d,i)=>{
   // Open the day with staggered commutes; inventories remain untouched until pickup.
@@ -49,7 +51,7 @@ export function restore(raw){
  if(!settle(v.player,v))return initial;
  for(const k of ['gold','esteem','peace','minutes'])if(!Number.isFinite(v[k])||v[k]<0)return initial;
  if(!Array.isArray(v.npcs)||!Array.isArray(v.events)||!v.issued)return initial;
- return {...initial,...v,household:{...household(),...v.household},stores:{...initial.stores,...v.stores},life:{...initial.life,...v.life,cargo:false,horse:{...initial.life.horse,...v.life?.horse}},events:v.events.filter(e=>typeof e.text==='string'&&Number.isFinite(e.time)).slice(-100),npcs:initial.npcs.map(n=>{
+ return {...initial,...v,sultan:mergeSultan(initial.sultan,v.sultan),army:mergeArmy(initial.army,v.army),household:{...household(),...v.household},stores:{...initial.stores,...v.stores},life:{...initial.life,...v.life,cargo:false,horse:{...initial.life.horse,...v.life?.horse}},events:v.events.filter(e=>typeof e.text==='string'&&Number.isFinite(e.time)).slice(-100),npcs:initial.npcs.map(n=>{
  const a=v.npcs.find(x=>x.id===n.id);
  return a&&rooms[a.room]&&Number.isFinite(a.x+a.y)&&settle(a,v)?{...n,...a,path:[],wait:0}:n})};
  }catch{return initial}
@@ -83,18 +85,18 @@ export class Palace {
  }
  tick(dt,dx=0,dy=0,run=false,intensity=1){
  const s=this.s,p=s.player,day=Math.floor(s.minutes/1440);const lastDry=[p.x,p.y];s.minutes+=dt*1.3;p.moving=false;
- if(Math.floor(s.minutes/1440)>day){for(const a of Object.values(s.office.accounts))a.levies=Math.max(0,Math.min(12,a.levies+2));s.gold+=360;this.log('Günlük saray tahsisatı hazineye girdi: 360 akçe.')}
- if(dx||dy){this.motion=[];this.target=null;const len=Math.hypot(dx,dy),step=dt*moveSpeed(s.life,run)*intensity/len;
+ if(Math.floor(s.minutes/1440)>day){for(const a of Object.values(s.office.accounts))a.levies=Math.max(0,Math.min(12,a.levies+2));const daily=360+income(s);s.gold+=daily;this.log('Günlük saray tahsisatı hazineye girdi: '+daily+' akçe.');dailySultan(this);dailyArmy(this)}
+ if(dx||dy){this.motion=[];this.target=null;const len=Math.hypot(dx,dy),step=dt*moveSpeed(s.life,run)*pace(s.sultan)*intensity/len;
  const steps=Math.max(1,Math.ceil(Math.hypot(dx*step,dy*step)/3));
  for(let i=0;i<steps;i++){
   if(dx&&canStand(p.x+dx*step/steps,p.y,s)){p.x+=dx*step/steps;p.moving=true}
   if(dy&&canStand(p.x,p.y+dy*step/steps,s)){p.y+=dy*step/steps;p.moving=true}
  }
  p.heading=Math.atan2(dx,-dy);if(dx)p.face=Math.sign(dx);
- }else if(this.motion.length){p.path=this.motion;const [gx,gy]=p.path[0];p.heading=Math.atan2(gx-p.x,p.y-gy);travel(p,dt,moveSpeed(s.life,false))}
+ }else if(this.motion.length){p.path=this.motion;const [gx,gy]=p.path[0];p.heading=Math.atan2(gx-p.x,p.y-gy);travel(p,dt,moveSpeed(s.life,false)*pace(s.sultan))}
  p.room=locationAt(p.x,p.y,s);
  if(s.life.mounted&&water(p.x,p.y))dismount(this,lastDry);
- updateNeeds(s,dt,run);
+ updateNeeds(s,dt,run);tickSultan(this,dt,!!(dx||dy));
  if(s.minutes>=this.trafficAt){manageTraffic(s);this.trafficAt=s.minutes+.45}
  this.retinue=attendants(s);dispatchReports(this);
  for(const n of s.npcs){this.tickNPC(n,dt);if(n.moving)n.room=locationAt(n.x,n.y,s)}

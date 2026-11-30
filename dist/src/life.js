@@ -1,6 +1,6 @@
-import {worldPoint,water,locationAt} from './geography.js?v=10';
-import {citySpots} from './city.js?v=10';
-import {places} from './district.js?v=10';
+import {worldPoint,water,locationAt} from './geography.js?v=11';
+import {citySpots} from './city.js?v=11';
+import {places} from './district.js?v=11';
 
 export function initialLife(){
  return {stamina:90,thirst:75,bread:1,water:1,cargo:false,deliveries:0,
@@ -35,14 +35,14 @@ export function usePlace(game,id){
   if(!s.stores.bread)return 'Fırında ekmek kalmadı. Yeni parti pişiriliyor.';
   s.stores.bread--;s.gold-=4;l.bread++;break;
  case 'sack':case 'oven':return 'Zahire sevki için bir vekil görevlendirin.';
- default:l.water=3;l.thirst=100;
+ default:l.water=3;l.thirst=100;if(s.sultan)s.sultan.needs.tokluk=Math.min(100,s.sultan.needs.tokluk+5);
  }
  const messages={horse:'Kırat’a bindin.',bread:'Heybene bir ekmek koydun.',sack:'Un çuvalını omuzladın. Matbah-ı Âmire’ye götürebilirsin.',oven:'Un kilerde. Aşçı heybene iki ekmek koydu.'};
  game.log(messages[id]||'Su içtin ve mataranı doldurdun.');return '';
 }
 export function consume(game,item){
  const l=game.s.life;
- if(item==='bread'&&l.bread>0&&l.stamina<100){l.bread--;l.stamina=Math.min(100,l.stamina+35);game.log('Ekmek yedin.');return true}
+ if(item==='bread'&&l.bread>0&&l.stamina<100){l.bread--;l.stamina=Math.min(100,l.stamina+35);if(game.s.sultan)game.s.sultan.needs.tokluk=Math.min(100,game.s.sultan.needs.tokluk+22);game.log('Ekmek yedin.');return true}
  if(item==='water'&&l.water>0&&l.thirst<100){l.water--;l.thirst=Math.min(100,l.thirst+40);game.log('Mataradan su içtin.');return true}
  return false;
 }
@@ -50,6 +50,7 @@ export function moveSpeed(l,fast){return l.mounted?(fast?191:141):l.cargo?48:fas
 export function updateNeeds(state,dt,sprint){
  const l=state.life,walking=state.player.moving;
  const running=walking&&sprint&&!l.mounted&&!l.cargo;
- l.stamina=Math.max(0,Math.min(100,l.stamina+dt*(running?-5.0:walking?.35:1.2)*(running||l.thirst>10?1:.35)));
+ const fed=state.sultan?state.sultan.needs.tokluk:l.thirst;
+ l.stamina=Math.max(0,Math.min(100,l.stamina+dt*(running?-5.0:walking?.35:1.2)*(running||fed>10?1:.35)));
  l.thirst=Math.max(0,l.thirst-dt*(running?.095:.031));
 }
