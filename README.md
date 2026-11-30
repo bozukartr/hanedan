@@ -8,6 +8,24 @@ Oyun cülûs kartıyla açılır. Kart, tarihi Hicri ve Miladi olarak gösterir.
 
 Padişah, kürk yakalı ve çintemani desenli kaftanı, sorguçlu büyük sarığı ve ayağının altında dönen altın gülbezekle kalabalıktan ayrılır. Önünde eğilen saray halkı “Hünkârım!”, “Padişahım çok yaşa!” gibi sözlerle selam verir. Alay nizamında muhafızlar alkış tutar. Sabah ve akşam ışık kehribar rengine döner. Gece meşale ışığı padişahın çevresini aydınlatır. Pencereler ferman ve defter sayfası gibi tasarlanmıştır. Ses açıkken düğmeler zil sesi çıkarır. Saltanata başlarken nevbet davulu çalar.
 
+## Padişahın günü
+
+Padişahın altı ihtiyacı vardır: Tokluk, Dinçlik, Temizlik, Keyif, Muhabbet ve Maneviyat. İhtiyaçlar oyun saatiyle azalır. Ortalamaları, düşük kalan ihtiyaçlar ve geçici tesirler ruh hâlini belirler. Ruh hâli Mesrur, Huzurlu, Dalgın, Bunalmış veya Perişan olur. Dinçlik çok azalırsa padişah yavaş yürür. Dinçlik biterse olduğu yerde uyuklar ve itibar kaybeder.
+
+Has Oda’daki yatağa, sofraya, yazı rahlesine, seccadeye ve Harem kapısına dokunarak iş seçilir. Hünkâr Hamamı’nda kurna ve göbek taşı, Arz Odası’nda taht, Hasbahçe’de köşk, Kasımpaşa’da Okmeydanı nişangâhı bulunur. Seçilen işler alttaki iş sırasına girer. Padişah her işin yerine yürür ve işi yapar. Sıradaki bir işe dokunmak onu iptal eder. Elle yürümek bütün sırayı bırakır. Serbest irade açıkken padişah boşta kalınca en çok azalan ihtiyacını kendisi giderir. Uyurken oyun kendiliğinden hızlanır.
+
+Şiir yazmak Şiir, ok atmak Okçuluk, arz dinlemek ve kitap okumak Siyaset hünerini geliştirir. Talim ve seferler Komuta hünerini geliştirir. Arz Odası’nda dinlenen her arz bir karar ister. Karar hazineyi, huzuru, itibarı veya ordu moralini değiştirir. Okmeydanı’nda menzil rekoru kırılırsa itibar artar.
+
+## Hanedan ve yakınlar
+
+Hafsa Sultan, Mahidevran, Hürrem ve Şehzade Mustafa ile Has Oda’daki Harem kapısından geçince sohbet edilebilir, hediye verilebilir veya şiir okunabilir. Valide Sultan nasihat eder. Şehzadeyle oyun oynanabilir ve dersleri dinlenebilir. Musahip İbrahim Has sofrada sohbete gelir. Sadrazam Pîrî Mehmed Paşa istişarede devletin en zayıf yanını söyler. Üç günden uzun ihmal edilen yakınlık azalır. Hürrem’le yakınlık yüksekken Şehzade Mehmed dünyaya gelebilir.
+
+## Ordu ve sefer
+
+Ordu yeniçeri ortaları, kapıkulu sipahileri, topçular ve toplardan oluşur. Ulûfe her yedi günde bir hazineden ödenir. Ödenmeyen ulûfe birikir, moral düşer ve yeniçeriler kazan kaldırabilir. Ordu panelinden asker yazılır, top döktürülür, talim ve erzak emredilir. İskele ambarındaki zahire de ordu erzakına ayrılabilir. Tımarlı sipahiler ve akıncılar yalnızca bir sefer için çağrılır.
+
+Belgrad, Rodos ve Mohaç seferleri sırayla açılır. Sefer haritasında ordu menzil menzil ilerler. Her menzilde yağmur, salgın, bahşiş isteği gibi bir olay seçim ister. Varışta kuşatma veya meydan savaşı başlar. Her turda top ateşi, lağım, akıncı baskını, süvari veya yeniçeri hücumu, aman teklifi ya da geri çekilme emredilir. Zafer ganimet, itibar ve kalıcı günlük gelir getirir. Sefer süresince İstanbul’da geçen günlerin geliri ve ulûfesi dönüşte hesaplanır.
+
 ## Yerelde oyna
 
 Proje kökünde `python3 -m http.server 8080 --directory dist` çalıştır, ardından tarayıcıda `http://localhost:8080` aç. Python 3 yeterlidir. Oyun ES modüllerini HTTP üzerinden yükler. Paket kurulumu gerekmez.
@@ -23,6 +41,10 @@ Proje kökünde `python3 -m http.server 8080 --directory dist` çalıştır, ard
 | F | Hüküm ver ve vekil görevlendir |
 | G | Muhafız çağır veya maiyetin yürüyüş nizamını değiştir |
 | M | İstanbul haritasını aç ve hedef seç |
+| Y | Padişahın hâli: ihtiyaçlar, tesirler, hünerler ve günün işleri |
+| H | Hanedan ve yakınlar |
+| O | Ordu ve sefer |
+| 1 · 2 · 3 | Oyun hızı: normal, hızlı, çok hızlı |
 | J | Vekayinâmeyi aç |
 | Boşluk | Duraklat veya sürdür |
 | Esc | Pencereyi kapat veya oyunu duraklat |
@@ -39,10 +61,14 @@ Saray görevlilerini maiyetine alabilir, görevlerine gönderebilir ve ihsanda b
 | dist/src/world-route.js | Oyuncu ve halk için ortak yol bulma |
 | dist/src/terrain.js · cartography.js | Dünya karoları, radar ve şehir haritası |
 | dist/src/simulation.js | Dünya saati, emirler, maiyet, NPC davranışı, kayıt ve olaylar |
+| dist/src/sultan.js | Padişahın ihtiyaçları, ruh hâli, iş sırası, eşyalar, hünerler, arzlar ve hanedan |
+| dist/src/army.js | Ordu, ulûfe, sefer menzilleri, olaylar ve savaş turları |
+| dist/src/chambers.js · warfare-art.js | Döşenmiş odalar, faaliyet duruşları, güvercinler, gece ışıkları, sefer haritası ve savaş sahnesi |
 | dist/src/art.js | Canvas 2D mimari, bitki, su, kıyafet ve portre çizim komutları |
 | dist/src/render.js | Kesintisiz kamera, görünen karoların önbelleği, çatıların açılması ve animasyon |
 | dist/src/main.js | Giriş, oyun döngüsü, defterler, ses ve kullanıcı arayüzü |
 | test/palace.test.js | Başsız simülasyon ve rota testleri |
+| test/life.test.js | İhtiyaç, iş sırası, serbest irade, hanedan, ulûfe ve sefer testleri |
 
 Saray, karakterler, portreler ve harita kodla çizilir. Oyun harici resim, yazı tipi veya ağ servisi yüklemez.
 

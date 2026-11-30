@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a1518"><title>HANEDAN · İstanbul, 1520</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=10">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=11">
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tughra-mark" viewBox="0 0 100 80">
 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -36,8 +36,16 @@
 <div id="herald" aria-hidden="true"><small></small><strong></strong></div>
 <div class="instruments">
  <button id="mapkey" class="radar" aria-label="İstanbul haritasını aç"><canvas id="radar" width="150" height="150"></canvas><span class="north">K</span></button>
- <div class="vitals"><label title="Dayanıklılık"><i data-icon="leaf"></i><meter aria-label="Dayanıklılık" id="stamina" min="0" max="100"></meter></label><label title="Su"><i data-icon="water"></i><meter aria-label="Su" id="thirst" min="0" max="100"></meter></label></div>
+ <div class="vitals"><label title="Nefes: koşarken azalır"><i data-icon="leaf"></i><meter aria-label="Nefes" id="stamina" min="0" max="100"></meter></label></div>
 </div>
+<button id="hal" class="hal" aria-label="Padişahın hâli ve ihtiyaçları" title="Padişahın hâli (Y)"><span class="mood"><small>HÂL</small><b id="moodName"></b></span><span class="needs" id="needs"></span></button>
+<div id="lifebar" aria-label="Padişahın günlük işleri">
+ <div class="speed" role="group" aria-label="Oyun hızı"><button data-speed="1" aria-label="Normal hız (1)" title="Normal hız (1)"><i data-icon="play"></i></button><button data-speed="3" aria-label="Hızlı (2)" title="Hızlı (2)"><i data-icon="ff"></i></button><button data-speed="8" aria-label="Çok hızlı (3)" title="Çok hızlı (3)"><i data-icon="fff"></i></button></div>
+ <ol id="queue" aria-label="İş sırası"></ol>
+ <span id="doing" aria-live="polite"></span>
+ <button id="autonomy" title="Serbest irade: padişah ihtiyaçlarını kendisi giderir"></button>
+</div>
+<div id="pie" hidden><div class="pie-ring" id="pieRing"><strong id="pieTitle"></strong></div></div>
 <div id="stick" aria-label="Hareket çubuğu"><span></span></div>
 <nav class="dock" aria-label="Padişah yetkileri">
  <button id="seal" aria-label="Buyruk çarkını aç" title="Buyruk çarkı (Tab)"><svg viewBox="0 0 100 80" aria-hidden="true"><use href="#tughra-mark"/></svg><span>Buyruk</span><b class="count" id="count" hidden></b></button>
@@ -46,17 +54,22 @@
 <div class="context"><button id="ride" hidden>Attan in <kbd>R</kbd></button><button id="interact" hidden><i data-icon="hand"></i><span id="prompt">Etkileş</span><kbd>E</kbd></button></div>
 <div id="message" role="status"></div>
 <dialog id="dialog" aria-labelledby="modaltitle"><header class="panel-head"><div><small id="modalcap"></small><h2 id="modaltitle"></h2></div><button id="close" class="iconbtn" aria-label="Kapat">×</button></header>
-<nav id="panelnav" aria-label="Oyun bölümleri"><button data-view="orders">Hüküm</button><button data-view="census">Teşkilat</button><button data-view="map">Harita</button><button data-view="log">Defter</button><button data-view="bag">Heybe</button></nav>
+<nav id="panelnav" aria-label="Oyun bölümleri"><button data-view="hal">Hâl</button><button data-view="kin">Hanedan</button><button data-view="army">Ordu</button><button data-view="orders">Hüküm</button><button data-view="map">Harita</button><button data-view="log">Defter</button></nav>
 <div id="modalbody"></div></dialog>
+<section id="campaign" hidden aria-labelledby="wartitle">
+ <header class="war-head"><div><small id="warcap"></small><h2 id="wartitle"></h2></div><div class="war-stats" id="warStats"></div></header>
+ <div class="war-body"><canvas id="warmap" aria-label="Sefer haritası ve savaş alanı"></canvas>
+  <aside class="war-panel"><p id="warText"></p><div id="warChoices"></div><ol id="warLog"></ol></aside></div>
+</section>
 <section id="accession" role="dialog" aria-modal="true" aria-labelledby="acctitle">
  <div class="acc-card">
   <svg class="acc-tughra" viewBox="0 0 100 80" aria-hidden="true"><use href="#tughra-mark"/></svg>
   <small id="accdate"></small>
   <h2 id="acctitle">Cülûs-ı Hümâyun</h2>
   <p id="acctext"></p>
-  <p class="acc-hint">Sarayda dolaş, Divan’da hüküm ver, maiyetini topla, halka ihsanda bulun.</p>
+  <p class="acc-hint">Padişahın gününü yönet: sofraya otur, hamama git, namaz kıl, şiir yaz, Arz Odası’nda adalet dağıt. Hanedanınla ilgilen, orduyu besle ve sefere çık.</p>
   <button id="begin" class="acc-begin">Saltanata başla</button>
-  <span class="acc-keys">Buyruk çarkı <kbd>Tab</kbd> · Hüküm <kbd>F</kbd> · Maiyet <kbd>G</kbd> · Harita <kbd>M</kbd></span>
+  <span class="acc-keys">Buyruk <kbd>Tab</kbd> · Hâl <kbd>Y</kbd> · Hanedan <kbd>H</kbd> · Ordu <kbd>O</kbd> · Hız <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span>
  </div>
 </section>
-</main><script type="module" src="./src/main.js?v=10"></script></body></html>
+</main><script type="module" src="./src/main.js?v=11"></script></body></html>

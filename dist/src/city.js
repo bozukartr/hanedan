@@ -19,7 +19,8 @@ export const venues={
  kahve:['Tahtakale Kahvehanesi','tahtakale',950,330,'coffee'],
  arz:['Arz Odası','enderun',481,437,'audience'],
  has:['Has Oda','enderun',167,205,'audience'],
- icHazine:['İç Hazine','enderun',789,214,'paper']
+ icHazine:['İç Hazine','enderun',789,214,'paper'],
+ hamam:['Hünkâr Hamamı','enderun',790,420,'bath']
 };
 export const parcels={
  timberHome:{name:'Üsküdar’da ahşap ev',room:'uskudar',x:440,y:360,kind:'house',price:980},

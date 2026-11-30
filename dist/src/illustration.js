@@ -1,6 +1,6 @@
 // Ink outlines, flat mineral colours and gold accents, drawn directly onto the game canvas.
-import {paintGesture} from './gestures.js?v=10';
-import {seed} from './art.js?v=10';
+import {paintGesture} from './gestures.js?v=11';
+import {seed} from './art.js?v=11';
 const outlines=new Map();
 function ink(c,d,fill,stroke='#433c32',width=.65){
  let p=outlines.get(d);if(!p){p=new Path2D(d);outlines.set(d,p)}
@@ -8,7 +8,7 @@ function ink(c,d,fill,stroke='#433c32',width=.65){
  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p)}
 }
 function ellipse(c,x,y,a,b,fill){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
-const royal={coat:'#8d2a33',skin:'#d5a47d',height:1.17,hat:0,beard:1,phase:0};
+export const royal={coat:'#8d2a33',skin:'#d5a47d',height:1.17,hat:0,beard:1,phase:0};
 // Three-dot çintemani motifs woven into the sultan's velvet kaftan.
 const cintemani=[[-6.5,-17],[-9,-6.5],[7,-8],[-3.5,-5],[2,-17.5]];
 export function figure(c,x,y,face,walk,t,role,act,heading,who=royal){
