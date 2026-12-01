@@ -141,6 +141,7 @@ export class App {
       el.innerHTML = `<h3>${icon('divan')} Divan-ı Hümayun ${slots}</h3><p>Vezirler Kubbealtı’nda toplandı; ${s.issues.length} arz seni bekliyor.</p><button class="btn primary wide" data-act="divan">${icon('scroll')} Divana gir</button>`;
     } else if (s.phase === 'vakit') {
       const ok = Object.keys(PLACES).filter(p => this.g.activities(p).some(a => a.ok));
+      this.okPlaces = new Set(ok);
       el.innerHTML = `<h3>${icon(SEASON_IC[s.season])} ${SLOTS[s.slot]} vakti ${slots}</h3><p>Haritadaki altın işaretlerden birine dokun ya da aşağıdan seç.</p><div class="quick">${ok.map(p => `<button data-place="${p}">${icon(PLACE_IC[p])}${PLACES[p].name}</button>`).join('')}</div>`;
     } else if (s.phase === 'aksam') {
       el.innerHTML = `<h3>${icon('crescent')} Gün akşama erdi ${slots}</h3><p>Panellerden imar, kanun ve ordu işlerini görebilir, sonra mevsimi kapatabilirsin.</p><button class="btn primary wide" data-act="end">${icon('check')} Mevsimi bitir</button>`;
@@ -164,7 +165,7 @@ export class App {
   }
   updateMarkers() {
     const s = this.g.s, show = s.phase === 'vakit' && !this.busy && !$('sheet').classList.contains('open');
-    const cam = this.engine.camera, w = innerWidth, h = innerHeight;
+    const cam = this.engine.camera, w = innerWidth, h = innerHeight, placed = [];
     for (const id of Object.keys(PLACES)) {
       let m = this.markers.get(id);
       if (!m) {
@@ -177,9 +178,23 @@ export class App {
       const [x, z] = WORLD_PLACES[id].at;
       this.v.set(x, this.world.ground(x, z) + 9, z).project(cam);
       const sx = (this.v.x + 1) / 2 * w, sy = (1 - this.v.y) / 2 * h;
-      const visible = this.v.z < 1 && sx > 20 && sx < w - 20 && sy > 120 && sy < h - 150;
+      const visible = this.v.z < 1 && sx > 20 && sx < w - 20 && sy > 175 && sy < h - 150;
       m.hidden = !visible;
-      if (visible) { m.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -100%)`; m.classList.toggle('dim', !this.g.activities(id).some(a => a.ok)); }
+      if (visible) placed.push({ m, id, x: sx, y: sy, w: Math.max(58, PLACES[id].name.length * 7.4 + 18) });
+    }
+    // Nearer markers keep their place; the ones behind them step up so no two labels overlap.
+    placed.sort((a, b) => b.y - a.y);
+    for (let i = 0; i < placed.length; i++) {
+      const p = placed[i];
+      for (let pass = 0; pass < 3; pass++) {
+        let moved = false;
+        for (let j = 0; j < i; j++) { const q = placed[j]; if (!q.m.hidden && Math.abs(p.x - q.x) < (p.w + q.w) / 2 && Math.abs(p.y - q.y) < 62) { p.y = q.y - 62; moved = true; } }
+        if (!moved) break;
+      }
+      // A marker pushed up under the top bar is left out; the place list below still has it.
+      if (p.y < 175) { p.m.hidden = true; continue; }
+      p.m.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
+      p.m.classList.toggle('dim', !this.okPlaces?.has(p.id));
     }
   }
 
