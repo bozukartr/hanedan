@@ -1,18 +1,18 @@
-// Sky dome, sun and moon, stars, fog and the light rig. Keyframes for the hour of the day are
-// blended and then shifted by season and weather.
-import * as THREE from 'three';
+// Sky dome, sun and moon, stars, and the light for each hour. Keyframes for the hour of the day
+// are blended and then shifted by season and weather.
+import * as THREE from '../three.js';
 
 const K = [
-  { h: 0, top: '#08111f', hor: '#17253d', sun: '#7c95c8', si: 0.18, hs: '#24344f', hg: '#0f141c', hi: 0.35, glow: 1, stars: 1 },
-  { h: 4.6, top: '#0b1830', hor: '#2a3550', sun: '#8096c4', si: 0.15, hs: '#2a3958', hg: '#10151d', hi: 0.38, glow: 1, stars: 0.9 },
+  { h: 0, top: '#0a1424', hor: '#1c2c48', sun: '#93acdc', si: 0.62, hs: '#3b5079', hg: '#18202c', hi: 0.72, glow: 1, stars: 1 },
+  { h: 4.6, top: '#0d1b34', hor: '#2e3a58', sun: '#90a6d6', si: 0.55, hs: '#3d5179', hg: '#19202b', hi: 0.7, glow: 1, stars: 0.9 },
   { h: 5.8, top: '#4f6f9e', hor: '#f0a77e', sun: '#ffb38a', si: 1.3, hs: '#9fabc6', hg: '#4f4033', hi: 0.55, glow: 0.4, stars: 0.1 },
   { h: 7.5, top: '#6d9bd0', hor: '#f7d5ad', sun: '#ffdcb0', si: 2.6, hs: '#c2d4e4', hg: '#8a7558', hi: 0.82, glow: 0, stars: 0 },
   { h: 12, top: '#5a93d2', hor: '#cde2ec', sun: '#fff3df', si: 3.1, hs: '#cadced', hg: '#8f785c', hi: 0.86, glow: 0, stars: 0 },
   { h: 16.5, top: '#6597cf', hor: '#ead9b8', sun: '#ffe0b0', si: 3.0, hs: '#c8d5e4', hg: '#8c7459', hi: 0.82, glow: 0, stars: 0 },
   { h: 18.4, top: '#6f86b8', hor: '#f6b877', sun: '#ffaa5e', si: 2.5, hs: '#c2b6c0', hg: '#7f5e46', hi: 0.76, glow: 0.3, stars: 0 },
   { h: 19.6, top: '#33406e', hor: '#e07b5c', sun: '#ff8c5e', si: 0.7, hs: '#7d7a98', hg: '#4b3a33', hi: 0.6, glow: 0.8, stars: 0.2 },
-  { h: 20.8, top: '#121d36', hor: '#3a3a5c', sun: '#8a98c8', si: 0.2, hs: '#2d3a58', hg: '#12161e', hi: 0.4, glow: 1, stars: 0.8 },
-  { h: 24, top: '#08111f', hor: '#17253d', sun: '#7c95c8', si: 0.18, hs: '#24344f', hg: '#0f141c', hi: 0.35, glow: 1, stars: 1 }
+  { h: 20.8, top: '#121d36', hor: '#3a3a5c', sun: '#96a8d8', si: 0.5, hs: '#3e5180', hg: '#1a202c', hi: 0.68, glow: 1, stars: 0.8 },
+  { h: 24, top: '#0a1424', hor: '#1c2c48', sun: '#93acdc', si: 0.62, hs: '#3b5079', hg: '#18202c', hi: 0.72, glow: 1, stars: 1 }
 ];
 const c1 = new THREE.Color(), c2 = new THREE.Color();
 function lerpHex(a, b, t, out = new THREE.Color()) { return out.copy(c1.set(a)).lerp(c2.set(b), t); }
@@ -76,43 +76,4 @@ export function buildSky() {
   group.add(moon);
   group.userData = { uniforms, stars, moon };
   return group;
-}
-
-export class LightRig {
-  constructor(scene, engine) {
-    this.hemi = new THREE.HemisphereLight('#d6e6f2', '#857158', 1);
-    this.sun = new THREE.DirectionalLight('#fff6e6', 2.5);
-    this.sun.castShadow = engine.renderer.shadowMap.enabled;
-    const size = engine.quality === 'high' ? 2048 : 1024;
-    this.sun.shadow.mapSize.set(size, size);
-    const cam = this.sun.shadow.camera;
-    cam.left = -150; cam.right = 150; cam.top = 150; cam.bottom = -150; cam.near = 10; cam.far = 900;
-    this.sun.shadow.bias = -0.0006;
-    this.sun.shadow.normalBias = 0.6;
-    scene.add(this.hemi, this.sun, this.sun.target);
-    engine.sun = this.sun;
-    this.sky = buildSky();
-    scene.add(this.sky);
-    this.scene = scene;
-    this.engine = engine;
-    scene.fog = new THREE.Fog('#cfe4ee', 300, 1350);
-  }
-  apply(L, focus) {
-    const { uniforms, stars, moon } = this.sky.userData;
-    uniforms.top.value.copy(L.top); uniforms.hor.value.copy(L.hor); uniforms.sunColor.value.copy(L.sun);
-    uniforms.sunDir.value.copy(L.sunDir); uniforms.glow.value = L.glow;
-    stars.material.opacity = L.stars;
-    moon.visible = L.night > 0.3;
-    moon.position.copy(L.sunDir).multiplyScalar(3600);
-    moon.lookAt(0, 0, 0);
-    this.hemi.color.copy(L.hs); this.hemi.groundColor.copy(L.hg); this.hemi.intensity = L.hi;
-    this.sun.color.copy(L.sun); this.sun.intensity = L.si;
-    this.scene.fog.color.copy(L.fog);
-    // Keep the shadow frustum centred on what the player is looking at, snapped to texels.
-    const size = this.sun.shadow.mapSize.x, unit = 300 / size;
-    const fx = Math.round(focus.x / unit) * unit, fz = Math.round(focus.z / unit) * unit;
-    this.sun.target.position.set(fx, focus.y, fz);
-    this.sun.position.set(fx + L.sunDir.x * 400, focus.y + Math.max(0.15, L.sunDir.y) * 400, fz + L.sunDir.z * 400);
-    this.sun.target.updateMatrixWorld();
-  }
 }
